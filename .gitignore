@@ -44,9 +44,15 @@ next-env.d.ts
 # prisma generated client
 /lib/generated
 
-# seed images copied from designs/assets by scripts/sync-assets.ts
-/public/seed
-/designs
+# Design sources stay local, except the two files the app imports at build time
+# (lib/assets.ts, lib/config/pwa.ts). public/seed (the image crops served at
+# /seed/**, copied from designs/assets by scripts/sync-assets.ts) is committed so
+# deploys have them.
+/designs/*
+!/designs/tokens.json
+!/designs/assets/
+/designs/assets/*
+!/designs/assets/manifest.json
 # uploaded files in dev (lib/avatars.ts → UPLOAD_DIR)
 /.data
 .CLAUDE.md

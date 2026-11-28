@@ -1,0 +1,841 @@
+{
+  "products": {
+    "chinese-cabbage": {
+      "url": "/seed/products/chinese-cabbage.png",
+      "width": 800,
+      "height": 800,
+      "source": {
+        "png": "designs/screens/web/Products_Details_Additional Info.png",
+        "nodeId": "629:2747"
+      }
+    },
+    "chinese-cabbage-2": {
+      "url": "/seed/products/chinese-cabbage-2.png",
+      "width": 189,
+      "height": 189,
+      "source": {
+        "png": "designs/screens/web/Product_Detail_Customer_Feedback.png",
+        "nodeId": "629:2869"
+      }
+    },
+    "chinese-cabbage-3": {
+      "url": "/seed/products/chinese-cabbage-3.png",
+      "width": 151,
+      "height": 151,
+      "source": {
+        "png": "designs/screens/web/Product_Detail_Customer_Feedback.png",
+        "nodeId": "629:2870"
+      }
+    },
+    "chinese-cabbage-4": {
+      "url": "/seed/products/chinese-cabbage-4.png",
+      "width": 165,
+      "height": 165,
+      "source": {
+        "png": "designs/screens/web/Product_Detail_Customer_Feedback.png",
+        "nodeId": "629:2871"
+      }
+    },
+    "green-apple": {
+      "url": "/seed/products/green-apple.png",
+      "width": 800,
+      "height": 800,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3464"
+      }
+    },
+    "fresh-indian-malta": {
+      "url": "/seed/products/fresh-indian-malta.png",
+      "width": 491,
+      "height": 491,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3445"
+      }
+    },
+    "corn": {
+      "url": "/seed/products/corn.png",
+      "width": 483,
+      "height": 483,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3470"
+      }
+    },
+    "big-potatoes": {
+      "url": "/seed/products/big-potatoes.png",
+      "width": 473,
+      "height": 473,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3471"
+      }
+    },
+    "fresh-cauliflower": {
+      "url": "/seed/products/fresh-cauliflower.png",
+      "width": 496,
+      "height": 496,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3472"
+      }
+    },
+    "green-lettuce": {
+      "url": "/seed/products/green-lettuce.png",
+      "width": 529,
+      "height": 529,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3473"
+      }
+    },
+    "green-capsicum": {
+      "url": "/seed/products/green-capsicum.png",
+      "width": 416,
+      "height": 416,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3474"
+      }
+    },
+    "eggplant": {
+      "url": "/seed/products/eggplant.png",
+      "width": 509,
+      "height": 509,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3475"
+      }
+    },
+    "green-chili": {
+      "url": "/seed/products/green-chili.png",
+      "width": 531,
+      "height": 531,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3476"
+      }
+    },
+    "red-chili": {
+      "url": "/seed/products/red-chili.png",
+      "width": 520,
+      "height": 520,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3455"
+      }
+    },
+    "red-tomatoes": {
+      "url": "/seed/products/red-tomatoes.png",
+      "width": 500,
+      "height": 500,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3460"
+      }
+    },
+    "surjapuri-mango": {
+      "url": "/seed/products/surjapuri-mango.png",
+      "width": 375,
+      "height": 375,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3462"
+      }
+    },
+    "ladies-finger": {
+      "url": "/seed/products/ladies-finger.png",
+      "width": 652,
+      "height": 652,
+      "source": {
+        "png": "designs/screens/web/Products_Details_Description.png",
+        "nodeId": "460:43033"
+      }
+    },
+    "chanise-cabbage": {
+      "url": "/seed/products/chanise-cabbage.png",
+      "width": 653,
+      "height": 653,
+      "source": {
+        "png": "designs/screens/web/Products_Details_Description.png",
+        "nodeId": "460:43031"
+      }
+    },
+    "red-capsicum": {
+      "url": "/seed/products/red-capsicum.png",
+      "width": 201,
+      "height": 201,
+      "source": {
+        "png": "designs/screens/web/Shopping_Cart.png",
+        "nodeId": "460:42636"
+      }
+    },
+    "fresh-indian-orange": {
+      "url": "/seed/products/fresh-indian-orange.png",
+      "width": 232,
+      "height": 232,
+      "source": {
+        "png": "designs/screens/web/Shopping_Card_Popup.png",
+        "nodeId": "629:6645"
+      }
+    },
+    "green-cucumber": {
+      "url": "/seed/products/green-cucumber.png",
+      "width": 653,
+      "height": 653,
+      "source": {
+        "png": "designs/screens/web/Shop.png",
+        "nodeId": "527:54370"
+      }
+    },
+    "fresh-mango": {
+      "url": "/seed/products/fresh-mango.png",
+      "width": 564,
+      "height": 564,
+      "source": {
+        "png": "designs/screens/web/Shop.png",
+        "nodeId": "527:54372"
+      }
+    }
+  },
+  "categories": {
+    "fresh-fruit": {
+      "url": "/seed/categories/fresh-fruit.png",
+      "width": 289,
+      "height": 289,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3480"
+      }
+    },
+    "fresh-vegetables": {
+      "url": "/seed/categories/fresh-vegetables.png",
+      "width": 311,
+      "height": 311,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3482"
+      }
+    },
+    "meat-fish": {
+      "url": "/seed/categories/meat-fish.png",
+      "width": 403,
+      "height": 403,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3484"
+      }
+    },
+    "snacks": {
+      "url": "/seed/categories/snacks.png",
+      "width": 339,
+      "height": 339,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3486"
+      }
+    },
+    "beverages": {
+      "url": "/seed/categories/beverages.png",
+      "width": 338,
+      "height": 338,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3487"
+      }
+    },
+    "beauty-health": {
+      "url": "/seed/categories/beauty-health.png",
+      "width": 258,
+      "height": 258,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3490"
+      }
+    },
+    "bread-bakery": {
+      "url": "/seed/categories/bread-bakery.png",
+      "width": 376,
+      "height": 376,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3481"
+      }
+    },
+    "baking-needs": {
+      "url": "/seed/categories/baking-needs.png",
+      "width": 333,
+      "height": 333,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3483"
+      }
+    },
+    "cooking": {
+      "url": "/seed/categories/cooking.png",
+      "width": 318,
+      "height": 318,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3485"
+      }
+    },
+    "diabetic-food": {
+      "url": "/seed/categories/diabetic-food.png",
+      "width": 276,
+      "height": 276,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3479"
+      }
+    },
+    "dish-detergents": {
+      "url": "/seed/categories/dish-detergents.png",
+      "width": 261,
+      "height": 261,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3488"
+      }
+    },
+    "oil": {
+      "url": "/seed/categories/oil.png",
+      "width": 275,
+      "height": 275,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3489"
+      }
+    }
+  },
+  "banners": {
+    "hero-main": {
+      "url": "/seed/banners/hero-main.png",
+      "width": 1744,
+      "height": 1200,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3495"
+      }
+    },
+    "hero-sale": {
+      "url": "/seed/banners/hero-sale.png",
+      "width": 846,
+      "height": 576,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3496"
+      }
+    },
+    "hero-deal": {
+      "url": "/seed/banners/hero-deal.png",
+      "width": 846,
+      "height": 576,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3497"
+      }
+    },
+    "promo-sale-of-month": {
+      "url": "/seed/banners/promo-sale-of-month.png",
+      "width": 848,
+      "height": 1072,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3593"
+      }
+    },
+    "promo-low-fat-meat": {
+      "url": "/seed/banners/promo-low-fat-meat.png",
+      "width": 848,
+      "height": 1072,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3594"
+      }
+    },
+    "promo-fresh-fruit": {
+      "url": "/seed/banners/promo-fresh-fruit.png",
+      "width": 848,
+      "height": 1072,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3595"
+      }
+    },
+    "discount-37": {
+      "url": "/seed/banners/discount-37.png",
+      "width": 2640,
+      "height": 716,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3449"
+      }
+    },
+    "hero-main-bg": {
+      "url": "/seed/banners/hero-main-bg.png",
+      "width": 1744,
+      "height": 1200,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3495"
+      }
+    },
+    "hero-sale-bg": {
+      "url": "/seed/banners/hero-sale-bg.png",
+      "width": 846,
+      "height": 576,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3496"
+      }
+    },
+    "hero-deal-bg": {
+      "url": "/seed/banners/hero-deal-bg.png",
+      "width": 846,
+      "height": 576,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3497"
+      }
+    },
+    "promo-sale-of-month-bg": {
+      "url": "/seed/banners/promo-sale-of-month-bg.png",
+      "width": 848,
+      "height": 1072,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3593"
+      }
+    },
+    "promo-low-fat-meat-bg": {
+      "url": "/seed/banners/promo-low-fat-meat-bg.png",
+      "width": 848,
+      "height": 1072,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3594"
+      }
+    },
+    "promo-fresh-fruit-bg": {
+      "url": "/seed/banners/promo-fresh-fruit-bg.png",
+      "width": 848,
+      "height": 1072,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3595"
+      }
+    },
+    "discount-bg": {
+      "url": "/seed/banners/discount-bg.png",
+      "width": 2640,
+      "height": 716,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3449"
+      }
+    },
+    "breadcrumb-bg": {
+      "url": "/seed/banners/breadcrumb-bg.png",
+      "width": 3840,
+      "height": 240,
+      "source": {
+        "png": "designs/screens/web/Shop.png",
+        "nodeId": "531:1441"
+      }
+    },
+    "shop-discount-bg": {
+      "url": "/seed/banners/shop-discount-bg.png",
+      "width": 624,
+      "height": 590,
+      "source": {
+        "png": "designs/screens/web/Shop.png",
+        "nodeId": "527:54511"
+      }
+    },
+    "not-found": {
+      "url": "/seed/banners/not-found.png",
+      "width": 1170,
+      "height": 710,
+      "source": {
+        "png": "designs/screens/web/404 Error Page.png",
+        "nodeId": "460:39920"
+      }
+    },
+    "pdp-video": {
+      "url": "/seed/banners/pdp-video.png",
+      "width": 1072,
+      "height": 600,
+      "source": {
+        "png": "designs/screens/web/Products_Details_Additional Info.png",
+        "nodeId": "531:13216"
+      }
+    }
+  },
+  "blog": {
+    "blog-1": {
+      "url": "/seed/blog/blog-1.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3439"
+      }
+    },
+    "blog-2": {
+      "url": "/seed/blog/blog-2.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3440"
+      }
+    },
+    "blog-3": {
+      "url": "/seed/blog/blog-3.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3441"
+      }
+    }
+  },
+  "avatars": {
+    "robert-fox": {
+      "url": "/seed/avatars/robert-fox.png",
+      "width": 112,
+      "height": 112,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3434"
+      }
+    },
+    "dianne-russell": {
+      "url": "/seed/avatars/dianne-russell.png",
+      "width": 112,
+      "height": 112,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3435"
+      }
+    },
+    "eleanor-pena": {
+      "url": "/seed/avatars/eleanor-pena.png",
+      "width": 112,
+      "height": 112,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3436"
+      }
+    },
+    "kristin-watson": {
+      "url": "/seed/avatars/kristin-watson.png",
+      "width": 82,
+      "height": 82,
+      "source": {
+        "png": "designs/screens/web/Product_Detail_Customer_Feedback.png",
+        "nodeId": "531:14273"
+      }
+    },
+    "jacob-jones": {
+      "url": "/seed/avatars/jacob-jones.png",
+      "width": 82,
+      "height": 82,
+      "source": {
+        "png": "designs/screens/web/Product_Detail_Customer_Feedback.png",
+        "nodeId": "531:14326"
+      }
+    },
+    "ralph-edwards": {
+      "url": "/seed/avatars/ralph-edwards.png",
+      "width": 82,
+      "height": 82,
+      "source": {
+        "png": "designs/screens/web/Product_Detail_Customer_Feedback.png",
+        "nodeId": "531:14350"
+      }
+    }
+  },
+  "logos": {
+    "steps": {
+      "url": "/seed/logos/steps.png",
+      "width": 163,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3284"
+      }
+    },
+    "steps-hover": {
+      "url": "/seed/logos/steps-hover.png",
+      "width": 163,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3284"
+      }
+    },
+    "mango": {
+      "url": "/seed/logos/mango.png",
+      "width": 134,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3286"
+      }
+    },
+    "mango-hover": {
+      "url": "/seed/logos/mango-hover.png",
+      "width": 134,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3286"
+      }
+    },
+    "food-network": {
+      "url": "/seed/logos/food-network.png",
+      "width": 120,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3407"
+      }
+    },
+    "food-network-hover": {
+      "url": "/seed/logos/food-network-hover.png",
+      "width": 120,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3407"
+      }
+    },
+    "food": {
+      "url": "/seed/logos/food.png",
+      "width": 165,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3413"
+      }
+    },
+    "food-hover": {
+      "url": "/seed/logos/food-hover.png",
+      "width": 165,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3413"
+      }
+    },
+    "bookoff": {
+      "url": "/seed/logos/bookoff.png",
+      "width": 262,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3421"
+      }
+    },
+    "bookoff-hover": {
+      "url": "/seed/logos/bookoff-hover.png",
+      "width": 262,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3421"
+      }
+    },
+    "g-series": {
+      "url": "/seed/logos/g-series.png",
+      "width": 191,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3424"
+      }
+    },
+    "g-series-hover": {
+      "url": "/seed/logos/g-series-hover.png",
+      "width": 191,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3424"
+      }
+    }
+  },
+  "brands": {
+    "farmary": {
+      "url": "/seed/brands/farmary.png",
+      "width": 103,
+      "height": 103,
+      "source": {
+        "png": "designs/screens/web/Product_Detail_Customer_Feedback.png",
+        "nodeId": "629:2917"
+      }
+    }
+  },
+  "instagram": {
+    "instagram-1": {
+      "url": "/seed/instagram/instagram-1.png",
+      "width": 400,
+      "height": 400,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3282"
+      }
+    },
+    "instagram-2": {
+      "url": "/seed/instagram/instagram-2.png",
+      "width": 400,
+      "height": 400,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3282"
+      }
+    },
+    "instagram-3": {
+      "url": "/seed/instagram/instagram-3.png",
+      "width": 400,
+      "height": 400,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3282"
+      }
+    },
+    "instagram-4": {
+      "url": "/seed/instagram/instagram-4.png",
+      "width": 400,
+      "height": 400,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3282"
+      }
+    },
+    "instagram-5": {
+      "url": "/seed/instagram/instagram-5.png",
+      "width": 400,
+      "height": 400,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3282"
+      }
+    },
+    "instagram-6": {
+      "url": "/seed/instagram/instagram-6.png",
+      "width": 400,
+      "height": 400,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3282"
+      }
+    }
+  },
+  "payments": {
+    "apple-pay": {
+      "url": "/seed/payments/apple-pay.png",
+      "width": 90,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3281"
+      }
+    },
+    "visa": {
+      "url": "/seed/payments/visa.png",
+      "width": 90,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3281"
+      }
+    },
+    "discover": {
+      "url": "/seed/payments/discover.png",
+      "width": 90,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3281"
+      }
+    },
+    "mastercard": {
+      "url": "/seed/payments/mastercard.png",
+      "width": 90,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3281"
+      }
+    },
+    "secure-payment": {
+      "url": "/seed/payments/secure-payment.png",
+      "width": 130,
+      "height": 64,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3281"
+      }
+    }
+  },
+  "icons": {
+    "delivery-truck": {
+      "url": "/seed/icons/delivery-truck.png",
+      "width": 80,
+      "height": 80,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3500"
+      }
+    },
+    "headphones": {
+      "url": "/seed/icons/headphones.png",
+      "width": 80,
+      "height": 80,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3527"
+      }
+    },
+    "shopping-bag": {
+      "url": "/seed/icons/shopping-bag.png",
+      "width": 80,
+      "height": 80,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3558"
+      }
+    },
+    "package": {
+      "url": "/seed/icons/package.png",
+      "width": 80,
+      "height": 80,
+      "source": {
+        "png": "designs/screens/web/Home.png",
+        "nodeId": "629:3586"
+      }
+    },
+    "pdp-discount": {
+      "url": "/seed/icons/pdp-discount.png",
+      "width": 64,
+      "height": 66,
+      "source": {
+        "png": "designs/screens/web/Products_Details_Additional Info.png",
+        "nodeId": "531:13224"
+      }
+    },
+    "pdp-organic": {
+      "url": "/seed/icons/pdp-organic.png",
+      "width": 64,
+      "height": 66,
+      "source": {
+        "png": "designs/screens/web/Products_Details_Additional Info.png",
+        "nodeId": "531:13234"
+      }
+    }
+  }
+}
