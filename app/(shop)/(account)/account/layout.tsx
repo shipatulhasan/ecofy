@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <PageHeroFrame className="hidden laptop:block">
+      <PageHeroFrame laptopOnly>
         <AccountCrumbs />
       </PageHeroFrame>
       <Container

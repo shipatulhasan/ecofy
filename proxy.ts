@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { isStaffRole } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
 import { safeAdminCallbackUrl, safeCallbackUrl } from "@/lib/callback-url";
+import { orderNumberSchema } from "@/lib/validations/orders";
 
 /**
  * Proxy (runs on the Node.js runtime).
@@ -20,6 +21,13 @@ import { safeAdminCallbackUrl, safeCallbackUrl } from "@/lib/callback-url";
  *
  * - /shop?category=<old-slug>: a renamed category's old slug (CATEGORY SlugRedirect)
  *   gets a 308 to the same URL with the current slug, for the same reason.
+ *
+ * - Real 404s: these pages stream under Cache Components, so their notFound() can
+ *   only send 200 + noindex. On page loads, an unknown product, an unknown
+ *   ?category= and an order that isn't the visitor's are rewritten to an unmatched
+ *   URL, which renders the storefront 404 (app/(shop)/not-found.tsx) with a 404
+ *   status. One indexed lookup, beside the SlugRedirect one. The pages keep their
+ *   own notFound() for soft navigations.
  *
  * - /account/** needs a session: signed-out visitors go to /sign-in?callbackUrl=….
  *
@@ -74,34 +82,76 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  const order = /^\/account\/orders\/([^/]+)\/?$/.exec(pathname);
+  if (order && isPageLoad(request)) {
+    // Scoped by userId: another customer's order 404s exactly like a missing one.
+    const number = orderNumberSchema.safeParse(decodeURIComponent(order[1]!));
+    const mine =
+      number.success &&
+      (await prisma.order
+        .findFirst({ where: { number: number.data, userId: session.user.id }, select: { id: true } })
+        .catch(() => ({ id: "" }))); // DB hiccup: let the page decide
+    if (!mine) return notFoundRewrite(request);
+  }
+
   return NextResponse.next();
 }
 
-async function productRedirect(request: NextRequest) {
+/** Document request (page load), as opposed to a router fetch / prefetch. No metadata (curl, crawlers) counts. */
+function isPageLoad(request: NextRequest) {
   const dest = request.headers.get("sec-fetch-dest");
-  if (dest && dest !== "document") return NextResponse.next(); // router fetches: the page handles it
+  return !dest || dest === "document";
+}
+
+/**
+ * Render the storefront 404 with a real 404 status, keeping the URL. The target
+ * matches no page, so the (shop) children slot falls to default.tsx → notFound()
+ * before anything streams.
+ */
+function notFoundRewrite(request: NextRequest) {
+  return NextResponse.rewrite(new URL("/__not-found", request.url));
+}
+
+async function productRedirect(request: NextRequest) {
+  if (!isPageLoad(request)) return NextResponse.next(); // router fetches: the page handles it
   const slug = decodeURIComponent(request.nextUrl.pathname.slice("/product/".length).split("/")[0] ?? "");
-  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return NextResponse.next();
-  const hit = await prisma.slugRedirect
-    .findUnique({ where: { kind_fromSlug: { kind: "PRODUCT", fromSlug: slug } }, select: { product: { select: { slug: true, status: true } } } })
-    .catch(() => null);
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return notFoundRewrite(request);
+  const [current, hit] = await Promise.all([
+    // Same visibility as getProductPage: published with at least one variant.
+    prisma.product
+      .findUnique({ where: { slug }, select: { status: true, _count: { select: { variants: true } } } })
+      .catch(() => undefined),
+    prisma.slugRedirect
+      .findUnique({ where: { kind_fromSlug: { kind: "PRODUCT", fromSlug: slug } }, select: { product: { select: { slug: true, status: true } } } })
+      .catch(() => null),
+  ]);
+  if (current === undefined) return NextResponse.next(); // DB hiccup: let the page decide
+  if (current?.status === "PUBLISHED" && current._count.variants > 0) return NextResponse.next();
   const product = hit?.product;
-  if (!product || product.status !== "PUBLISHED" || product.slug === slug) return NextResponse.next();
+  if (!product || product.status !== "PUBLISHED" || product.slug === slug) return notFoundRewrite(request);
   const url = new URL(`/product/${product.slug}`, request.url);
   url.search = request.nextUrl.search;
   return NextResponse.redirect(url, 308);
 }
 
 async function categoryRedirect(request: NextRequest) {
-  const dest = request.headers.get("sec-fetch-dest");
-  if (dest && dest !== "document") return NextResponse.next(); // router fetches: the page handles it
-  const slug = request.nextUrl.searchParams.get("category") ?? "";
-  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return NextResponse.next();
-  const hit = await prisma.slugRedirect
-    .findUnique({ where: { kind_fromSlug: { kind: "CATEGORY", fromSlug: slug } }, select: { category: { select: { slug: true } } } })
-    .catch(() => null);
+  if (!isPageLoad(request)) return NextResponse.next(); // router fetches: the page handles it
+  const slug = request.nextUrl.searchParams.get("category");
+  if (!slug) return NextResponse.next();
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return notFoundRewrite(request);
+  const [current, hit] = await Promise.all([
+    // Same visibility as getCategoryBySlug (visibleCategoryWhere in lib/queries/catalog.ts,
+    // not imported: that module is "use cache" code).
+    prisma.category
+      .findFirst({ where: { slug, isActive: true, OR: [{ parentId: null }, { parent: { isActive: true } }] }, select: { id: true } })
+      .catch(() => undefined),
+    prisma.slugRedirect
+      .findUnique({ where: { kind_fromSlug: { kind: "CATEGORY", fromSlug: slug } }, select: { category: { select: { slug: true } } } })
+      .catch(() => null),
+  ]);
+  if (current !== null) return NextResponse.next(); // visible, or a DB hiccup: let the page decide
   const category = hit?.category;
-  if (!category || category.slug === slug) return NextResponse.next();
+  if (!category || category.slug === slug) return notFoundRewrite(request);
   const url = request.nextUrl.clone();
   url.searchParams.set("category", category.slug);
   url.searchParams.delete("page");

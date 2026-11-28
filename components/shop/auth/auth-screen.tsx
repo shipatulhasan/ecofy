@@ -26,7 +26,7 @@ export function AuthScreen({
   return (
     <div data-app-screen="focus">
       <PageHero
-        className="hidden laptop:block"
+        laptopOnly
         crumbs={[{ label: "Home", href: "/" }, { label: "Account", href: "/account" }, { label: crumb }]}
       />
       <Container className="pt-6 pb-8 tablet:py-16 laptop:py-20">

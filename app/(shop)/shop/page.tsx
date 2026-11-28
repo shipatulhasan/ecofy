@@ -67,7 +67,7 @@ export default function ShopPage({ searchParams }: Props) {
     <PageTransition>
       <ShopAppHeader searchParams={searchParams} />
       <div data-app-screen="shop" className="hidden laptop:block">
-        <Suspense fallback={<PageHero crumbs={shopCrumbs} />}>
+        <Suspense fallback={<PageHero laptopOnly crumbs={shopCrumbs} />}>
           <ShopHero searchParams={searchParams} />
         </Suspense>
       </div>
@@ -104,5 +104,5 @@ async function ShopHero({ searchParams }: Pick<Props, "searchParams">) {
         { label: category.name, href: shopHref({ category: category.slug }) },
       ]
     : shopCrumbs;
-  return <PageHero crumbs={crumbs} jsonLd={breadcrumbJsonLd(crumbs, absoluteUrl)} />;
+  return <PageHero laptopOnly crumbs={crumbs} jsonLd={breadcrumbJsonLd(crumbs, absoluteUrl)} />;
 }

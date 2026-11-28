@@ -8,6 +8,11 @@ import { notFound } from "next/navigation";
  * keep those routes; it behaves exactly like the built-in default (a 404) and never
  * renders for real pages, which always match their own page.
  */
+// This slot only ever 404s, so instant-navigation validation (dev) has nothing to
+// check; without this it reports the notFound() as "an error prevented the target
+// segment from rendering".
+export const instant = false;
+
 export default function ShopChildrenDefault() {
   notFound();
 }

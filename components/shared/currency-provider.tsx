@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { useServerInsertedHTML } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { BASE_CURRENCY, CURRENCY_COOKIE, DEFAULT_USD_RATE, formatMoney, isCurrency, type Currency } from "@/lib/money";
 
 /**
@@ -28,8 +29,40 @@ function readCurrency(): Currency {
   return isCurrency(v) ? v : BASE_CURRENCY;
 }
 
-/** Runs inline in <head> (app/layout.tsx): cookie → html[data-currency] before first paint. */
-export const CURRENCY_INIT_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )${CURRENCY_COOKIE}=(BDT|USD)/);document.documentElement.setAttribute("data-currency",m?m[1]:"${BASE_CURRENCY}")}catch(e){}})()`;
+/** cookie → html[data-currency]. Inlined in <head> by <CurrencyInitScript>, so it runs before first paint. */
+const CURRENCY_INIT_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )${CURRENCY_COOKIE}=(BDT|USD)/);document.documentElement.setAttribute("data-currency",m?m[1]:"${BASE_CURRENCY}")}catch(e){}})()`;
+
+function currencyFromCookie(): Currency {
+  const m = new RegExp(`(?:^|; )${CURRENCY_COOKIE}=(BDT|USD)`).exec(document.cookie);
+  return m && isCurrency(m[1]) ? m[1] : BASE_CURRENCY;
+}
+
+/**
+ * Sets html[data-currency] from the cookie before first paint (rendered once, in
+ * app/layout.tsx).
+ *
+ * The script goes into the server HTML through useServerInsertedHTML, not as a
+ * <script> element in the React tree. When Next.js renders a page on the client
+ * instead of hydrating it (404s and other error pages are sent as an empty shell),
+ * React would otherwise create that <script> itself, which it refuses to run and
+ * warns about. In that case no server script ran, so the effect applies the cookie
+ * instead (the root layout renders data-currency="BDT").
+ */
+export function CurrencyInitScript() {
+  const inserted = useRef(false);
+  useServerInsertedHTML(() => {
+    if (inserted.current) return null; // the callback runs on every flush
+    inserted.current = true;
+    return <script id="currency-init" dangerouslySetInnerHTML={{ __html: CURRENCY_INIT_SCRIPT }} />;
+  });
+  useEffect(() => {
+    const c = currencyFromCookie();
+    if (document.documentElement.dataset.currency === c) return;
+    document.documentElement.dataset.currency = c;
+    listeners.forEach((l) => l());
+  }, []);
+  return null;
+}
 
 export function CurrencyProvider({ rate, children }: { rate: number; children: ReactNode }) {
   // Server snapshot is the base currency; <Money> renders both, so no text mismatches.

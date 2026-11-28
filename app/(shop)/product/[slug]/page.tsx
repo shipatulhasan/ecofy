@@ -11,8 +11,9 @@ import { ProductInfo } from "@/components/shop/product/product-info";
 import { ProductPurchaseProvider, PurchaseRow } from "@/components/shop/product/product-purchase";
 import { ProductTabs } from "@/components/shop/product/product-tabs/product-tabs";
 import { RelatedProducts, RelatedProductsSkeleton } from "@/components/shop/product/related-products";
-import { parsePdpTab, parseReviewPage, productCopy } from "@/lib/config/product";
+import { parsePdpTab, parseReviewPage } from "@/lib/config/product";
 import { shopContent } from "@/lib/config/shop";
+import { statusCopy } from "@/lib/config/status-pages";
 import { getProductPage, getSlugRedirect, type ProductPageData } from "@/lib/queries/product";
 import { getReviews, getReviewStats } from "@/lib/queries/reviews";
 import { jsonLdString, productJsonLd } from "@/lib/seo/product-jsonld";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) {
     const to = await getSlugRedirect(slug);
     if (to) permanentRedirect(`/product/${to}`);
-    return { title: productCopy.notFoundTitle };
+    return { title: statusCopy.notFound.metaTitle };
   }
   const description = product.seoDescription ?? product.shortDescription ?? product.descriptionText.slice(0, 160);
   const url = `/product/${product.slug}`;

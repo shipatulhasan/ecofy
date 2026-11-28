@@ -281,7 +281,19 @@ const shopBgs: Spec[] = [
   },
 ];
 
-const banners: Spec[] = [...bannerArt, ...bannerBgs, ...shopBgs];
+// 404 page: the "Illustration" frame (a vector group in Figma, cut from the 2x PNG
+// at full resolution). Absolute box: it sits inside the "Info" frame.
+const statusArt: Spec[] = [
+  {
+    slug: "not-found",
+    png: "404 Error Page.png",
+    node: "460:39920",
+    abs: { x: 671, y: 395, w: 585, h: 355 },
+    rect: CARD_IMAGE.full,
+  },
+];
+
+const banners: Spec[] = [...bannerArt, ...bannerBgs, ...shopBgs, ...statusArt];
 
 // Home → Latest News: image area of each "Blog Card" (424×324), date chip removed.
 const blog: Spec[] = [

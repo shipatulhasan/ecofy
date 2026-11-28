@@ -17,14 +17,16 @@ const background = asset("banners", "breadcrumb-bg");
 export function PageHero({
   crumbs,
   jsonLd,
+  laptopOnly,
   className,
 }: {
   crumbs: Crumb[];
   jsonLd?: object;
+  laptopOnly?: boolean;
   className?: string;
 }) {
   return (
-    <PageHeroFrame className={className}>
+    <PageHeroFrame laptopOnly={laptopOnly} className={className}>
       <PageHeroCrumbs crumbs={crumbs} />
       {jsonLd && (
         <script
@@ -40,16 +42,34 @@ export function PageHero({
 /**
  * The band without crumbs, for layouts whose crumbs depend on the page
  * (account area: components/shop/account/account-hero.tsx).
+ *
+ * `laptopOnly`: hidden below laptop (app screens show their own header instead).
+ * `sizes` then asks for the smallest file below laptop, so phones don't download
+ * a full-width photo they never show.
  */
-export function PageHeroFrame({ className, children }: { className?: string; children: React.ReactNode }) {
+export function PageHeroFrame({
+  laptopOnly,
+  className,
+  children,
+}: {
+  laptopOnly?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className={cn("relative isolate h-20 overflow-hidden bg-footer tablet:h-25 laptop:h-30", className)}>
+    <div
+      className={cn(
+        "relative isolate h-20 overflow-hidden bg-footer tablet:h-25 laptop:h-30",
+        laptopOnly && "hidden laptop:block",
+        className,
+      )}
+    >
       <Image
         src={background.url}
         alt=""
         fill
         preload
-        sizes="100vw"
+        sizes={laptopOnly ? "(width >= 64rem) 100vw, 1px" : "100vw"}
         className="-z-10 object-cover object-left" // dark texture on the left keeps the crumbs legible at every width
       />
       <Container className="flex h-full items-center">{children}</Container>

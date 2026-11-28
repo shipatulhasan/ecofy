@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { auth, type SessionUser } from "@/lib/auth";
@@ -17,10 +18,17 @@ import { ActionError, FORBIDDEN } from "@/lib/actions/result";
  * revoked session (password reset, sign out elsewhere) or a role change applies
  * at once. Only proxy.ts uses the 5-minute signed cookie cache, as a fast first
  * filter. Deduped per request with React `cache`.
+ *
+ * Request time only (`connection()`): Better Auth compares the session expiry with
+ * the current time, which can't run while Next.js prerenders a route's App Shell
+ * for prefetching (partialPrefetching). In a real request, a Server Action or a
+ * route handler it resolves at once. Everything that reads the session goes
+ * through here, so its own time checks (e.g. coupon windows) wait too.
  */
-export const getSession = cache(async () =>
-  auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } }),
-);
+export const getSession = cache(async () => {
+  await connection();
+  return auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } });
+});
 
 /**
  * The session user plus what the admin needs: `permissions` (ADMIN: all; STAFF:

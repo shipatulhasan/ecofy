@@ -11,7 +11,10 @@ import { requireStaff } from "@/lib/auth-guards";
  * panel inside the shell, never a 404. Paths outside every menu section still 404.
  * A real page added at the same path takes precedence over this catch-all.
  */
-export const metadata: Metadata = { title: "Coming soon" };
+export async function generateMetadata({ params }: PageProps<"/admin/[...slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  return { title: navSectionFor(`/admin/${slug.join("/")}`) ? "Coming soon" : "Page not found" };
+}
 
 export default async function AdminComingSoonPage({ params }: PageProps<"/admin/[...slug]">) {
   const { slug } = await params;
