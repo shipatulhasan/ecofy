@@ -45,7 +45,7 @@ export default function HomePage() {
       <Container className="flex flex-col gap-section">
         <DiscountBanner banner={home.discount} />
         <FeaturedProducts section={home.sections.featuredProducts} />
-        <LatestNews section={home.sections.latestNews} posts={home.news} />
+        <LatestNews section={home.sections.latestNews} />
       </Container>
 
       <Testimonials section={home.sections.testimonials} samples={home.testimonials} partners={home.partners} />

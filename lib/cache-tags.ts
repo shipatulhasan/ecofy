@@ -20,4 +20,9 @@ export const CacheTags = {
   payments: "payments",
   /** Admin members + pending invites (Control Authority). */
   adminMembers: "admin-members",
+  /** Every published-post read (list, sidebar, Home Latest News, RSS, sitemap). Post saves + the publish cron expire it. */
+  posts: "posts",
+  post: (slug: string) => `post:${slug}`,
+  /** Approved comments of one post (moderation expires it). */
+  postComments: (postId: string) => `post-comments:${postId}`,
 } as const;

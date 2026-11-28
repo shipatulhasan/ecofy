@@ -463,6 +463,33 @@
         "nodeId": "460:39920"
       }
     },
+    "about-intro": {
+      "url": "/seed/banners/about-intro.png",
+      "width": 1432,
+      "height": 984,
+      "source": {
+        "png": "designs/screens/web/About.png",
+        "nodeId": "460:42012"
+      }
+    },
+    "about-farmer": {
+      "url": "/seed/banners/about-farmer.png",
+      "width": 1920,
+      "height": 1370,
+      "source": {
+        "png": "designs/screens/web/About.png",
+        "nodeId": "516:1065"
+      }
+    },
+    "about-delivery": {
+      "url": "/seed/banners/about-delivery.png",
+      "width": 1790,
+      "height": 1212,
+      "source": {
+        "png": "designs/screens/web/About.png",
+        "nodeId": "460:40955"
+      }
+    },
     "pdp-video": {
       "url": "/seed/banners/pdp-video.png",
       "width": 1072,
@@ -470,6 +497,15 @@
       "source": {
         "png": "designs/screens/web/Products_Details_Additional Info.png",
         "nodeId": "531:13216"
+      }
+    },
+    "blog-promo-bg": {
+      "url": "/seed/banners/blog-promo-bg.png",
+      "width": 1744,
+      "height": 500,
+      "source": {
+        "png": "designs/screens/web/Single Blog.png",
+        "nodeId": "531:15737"
       }
     }
   },
@@ -499,6 +535,114 @@
       "source": {
         "png": "designs/screens/web/Home.png",
         "nodeId": "629:3441"
+      }
+    },
+    "post-1": {
+      "url": "/seed/blog/post-1.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Blog_List.jpg",
+        "nodeId": "460:42451"
+      }
+    },
+    "post-2": {
+      "url": "/seed/blog/post-2.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Blog_List.jpg",
+        "nodeId": "460:42450"
+      }
+    },
+    "post-3": {
+      "url": "/seed/blog/post-3.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Blog_List.jpg",
+        "nodeId": "604:19759"
+      }
+    },
+    "post-4": {
+      "url": "/seed/blog/post-4.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Blog_List.jpg",
+        "nodeId": "604:19890"
+      }
+    },
+    "post-5": {
+      "url": "/seed/blog/post-5.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Blog_List.jpg",
+        "nodeId": "604:19891"
+      }
+    },
+    "post-6": {
+      "url": "/seed/blog/post-6.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Blog_List.jpg",
+        "nodeId": "604:19958"
+      }
+    },
+    "post-7": {
+      "url": "/seed/blog/post-7.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Blog_List.jpg",
+        "nodeId": "604:19960"
+      }
+    },
+    "post-8": {
+      "url": "/seed/blog/post-8.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Blog_List.jpg",
+        "nodeId": "604:19959"
+      }
+    },
+    "post-9": {
+      "url": "/seed/blog/post-9.png",
+      "width": 848,
+      "height": 648,
+      "source": {
+        "png": "designs/screens/web/Blog_List.jpg",
+        "nodeId": "604:19996"
+      }
+    },
+    "post-cover": {
+      "url": "/seed/blog/post-cover.png",
+      "width": 1744,
+      "height": 1200,
+      "source": {
+        "png": "designs/screens/web/Single Blog.png",
+        "nodeId": "531:15737"
+      }
+    },
+    "inline-1": {
+      "url": "/seed/blog/inline-1.png",
+      "width": 848,
+      "height": 712,
+      "source": {
+        "png": "designs/screens/web/Single Blog.png",
+        "nodeId": "531:15737"
+      }
+    },
+    "inline-2": {
+      "url": "/seed/blog/inline-2.png",
+      "width": 848,
+      "height": 712,
+      "source": {
+        "png": "designs/screens/web/Single Blog.png",
+        "nodeId": "531:15737"
       }
     }
   },
@@ -555,6 +699,15 @@
       "source": {
         "png": "designs/screens/web/Product_Detail_Customer_Feedback.png",
         "nodeId": "531:14350"
+      }
+    },
+    "cameron-williamson": {
+      "url": "/seed/avatars/cameron-williamson.png",
+      "width": 100,
+      "height": 100,
+      "source": {
+        "png": "designs/screens/web/Single Blog.png",
+        "nodeId": "531:15737"
       }
     }
   },
@@ -835,6 +988,44 @@
       "source": {
         "png": "designs/screens/web/Products_Details_Additional Info.png",
         "nodeId": "531:13234"
+      }
+    }
+  },
+  "team": {
+    "jenny-wilson": {
+      "url": "/seed/team/jenny-wilson.png",
+      "width": 624,
+      "height": 560,
+      "source": {
+        "png": "designs/screens/web/About.png",
+        "nodeId": "460:40918"
+      }
+    },
+    "jane-cooper": {
+      "url": "/seed/team/jane-cooper.png",
+      "width": 624,
+      "height": 560,
+      "source": {
+        "png": "designs/screens/web/About.png",
+        "nodeId": "460:40919"
+      }
+    },
+    "cody-fisher": {
+      "url": "/seed/team/cody-fisher.png",
+      "width": 624,
+      "height": 560,
+      "source": {
+        "png": "designs/screens/web/About.png",
+        "nodeId": "460:40920"
+      }
+    },
+    "robert-fox": {
+      "url": "/seed/team/robert-fox.png",
+      "width": 624,
+      "height": 560,
+      "source": {
+        "png": "designs/screens/web/About.png",
+        "nodeId": "460:40921"
       }
     }
   }

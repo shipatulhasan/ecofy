@@ -20,6 +20,7 @@ export const ASSET_GROUPS = [
   "instagram",
   "payments",
   "icons",
+  "team",
 ] as const;
 export type AssetGroup = (typeof ASSET_GROUPS)[number];
 

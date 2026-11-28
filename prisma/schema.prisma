@@ -146,6 +146,7 @@ model User {
   invitesSent AdminInvite[]        @relation("InvitedBy")
   media       Media[]
   twoFactors  TwoFactor[]
+  posts       Post[]
 
   @@index([role])
   @@index([staffRoleId])
@@ -344,6 +345,7 @@ model Product {
 enum SlugKind {
   PRODUCT
   CATEGORY
+  POST
 }
 
 /// Old slug → current row, written when an admin changes a slug. Products and
@@ -357,11 +359,14 @@ model SlugRedirect {
   product    Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
   categoryId String?
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  postId     String?
+  post       Post?     @relation(fields: [postId], references: [id], onDelete: Cascade)
   createdAt  DateTime  @default(now())
 
   @@unique([kind, fromSlug])
   @@index([productId])
   @@index([categoryId])
+  @@index([postId])
 }
 
 model Variant {
@@ -409,6 +414,8 @@ model Media {
 
   productImages  ProductImage[]
   categoryImages Category[]
+  postCovers     Post[]         @relation("PostCover")
+  postContent    Post[]         @relation("PostContentMedia")
 
   @@index([createdAt])
   @@index([originalName])
@@ -705,6 +712,97 @@ model ContactMessage {
   createdAt DateTime  @default(now())
 
   @@index([createdAt])
+}
+
+// ─────────────────────────────── blog ───────────────────────────────
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  /// Goes live when publishedAt passes (cron: publishDuePosts, lib/blog/schedule.ts).
+  SCHEDULED
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  SPAM
+}
+
+/// Blog post (Blog_List.jpg / Single Blog.png). Content is sanitized HTML (lib/rich-text.ts sanitizePostHtml).
+model Post {
+  id             String       @id @default(cuid())
+  title          String
+  slug           String       @unique
+  excerpt        String       @default("")
+  content        String       @default("")
+  coverImageId   String?
+  coverImage     Media?       @relation("PostCover", fields: [coverImageId], references: [id], onDelete: SetNull)
+  status         PostStatus   @default(DRAFT)
+  publishedAt    DateTime?
+  authorId       String
+  author         User         @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  categoryId     String
+  category       PostCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  seoTitle       String?
+  seoDescription String?
+  /// Computed on save from the content (lib/rich-text.ts readingMinutes).
+  readingMinutes Int          @default(1)
+  /// APPROVED comments only, kept in sync on moderation (like Product.reviewCount).
+  commentCount   Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  tags          PostTag[]
+  /// Inline content images, so media cleanup never deletes them.
+  contentMedia  Media[]        @relation("PostContentMedia")
+  comments      PostComment[]
+  slugRedirects SlugRedirect[]
+
+  @@index([status, publishedAt])
+  @@index([publishedAt])
+  @@index([categoryId])
+}
+
+model PostCategory {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  posts     Post[]
+
+  @@index([sortOrder])
+}
+
+model PostTag {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  posts     Post[]
+}
+
+/// Guest comment on a post. PENDING until approved; replies are one level deep (parent must be top-level).
+model PostComment {
+  id        String        @id @default(cuid())
+  postId    String
+  post      Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    PostComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   PostComment[] @relation("CommentReplies")
+  name      String
+  /// Never shown publicly.
+  email     String
+  body      String
+  status    CommentStatus @default(PENDING)
+  ip        String?
+  userAgent String?
+  createdAt DateTime      @default(now())
+
+  @@index([postId, status, createdAt])
+  @@index([parentId])
+  @@index([status, createdAt])
 }
 
 // ───────────────────────────── settings ─────────────────────────────

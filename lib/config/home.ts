@@ -5,7 +5,7 @@
  * Banner images are the text-free crops ("*-bg", scripts/crop-assets.ts) — the
  * copy below is rendered live on top of them.
  *
- * News posts live here (marked `sample: true`) until a Blog model exists.
+ * Latest News reads the newest published posts (lib/queries/blog.ts getLatestPosts).
  * Testimonials come from real reviews (getHomeTestimonials); the ones here are
  * marked samples, only used to fill up when there are fewer than 3 good reviews.
  */
@@ -41,8 +41,8 @@ export type Promo = {
   countdown?: "end-of-month";
   /** "Started at $79.99" */
   price?: { lead: string; value: string };
-  /** "Up to [64% OFF]" */
-  highlight?: { lead: string; value: string };
+  /** "Up to [64% OFF]"; `trail` is a third line in round badges ("Up to / 56% / Off", blog post promo). */
+  highlight?: { lead: string; value: string; trail?: string };
 };
 
 export type Partner = { name: string; image: Asset; hoverImage: Asset };
@@ -54,18 +54,6 @@ export type Feature = {
   app: { title: string; description: string };
 };
 export type Section = { title: string; viewAll?: Cta };
-
-export type NewsPost = {
-  /** SAMPLE CONTENT: there is no Blog model yet; replace these with real posts when it exists. */
-  sample?: true;
-  date: string; // ISO date; shown as "18 NOV"
-  tag: string;
-  author: string;
-  comments: number;
-  title: string;
-  href: string;
-  image: Asset;
-};
 
 export type Testimonial = {
   /** SAMPLE CONTENT: only shown to fill up when there are fewer than 3 real reviews. */
@@ -101,7 +89,6 @@ export type HomeContent = {
     cta: Cta;
     image: Asset;
   };
-  news: readonly NewsPost[];
   testimonials: readonly Testimonial[];
   /** Logos rest gray; `hoverImage` is the brand-green state shown on hover. */
   partners: readonly Partner[];
@@ -211,39 +198,6 @@ export const homeContent = {
     cta: { label: "Shop Now", href: "/shop" },
     image: asset("banners", "discount-bg"),
   },
-  // SAMPLE CONTENT – replace when a Blog model exists.
-  news: [
-    {
-      sample: true,
-      date: "2026-11-18",
-      tag: "Food",
-      author: "Admin",
-      comments: 65,
-      title: "[Sample] Citrus season: how to pick the juiciest oranges",
-      href: "/blog",
-      image: asset("blog", "blog-1"),
-    },
-    {
-      sample: true,
-      date: "2026-01-29",
-      tag: "Food",
-      author: "Admin",
-      comments: 65,
-      title: "[Sample] Five quick breakfasts with fresh fruit",
-      href: "/blog",
-      image: asset("blog", "blog-2"),
-    },
-    {
-      sample: true,
-      date: "2026-02-21",
-      tag: "Food",
-      author: "Admin",
-      comments: 65,
-      title: "[Sample] Build a better salad in ten minutes",
-      href: "/blog",
-      image: asset("blog", "blog-3"),
-    },
-  ],
   testimonials: [
     { sample: true, quote: sampleQuote, name: "Robert Fox", role: "Customer", rating: 5, avatar: asset("avatars", "robert-fox") },
     { sample: true, quote: sampleQuote, name: "Dianne Russell", role: "Customer", rating: 5, avatar: asset("avatars", "dianne-russell") },

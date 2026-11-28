@@ -9,11 +9,14 @@ import type { Partner } from "@/lib/config/home";
  * Reduced motion: no animation, no duplicate, logos wrap as a static row.
  * Laptop+ only: below laptop a static row sits inside the testimonials band.
  */
-export function PartnerLogos({ partners }: { partners: readonly Partner[] }) {
+export function PartnerLogos({ partners, className }: { partners: readonly Partner[]; className?: string }) {
   return (
     <section
       aria-label="Our partners"
-      className="group/marquee fade-edges-x hidden overflow-hidden py-6 laptop:block laptop:py-15 motion-reduce:[mask-image:none]"
+      className={cn(
+        "group/marquee fade-edges-x hidden overflow-hidden py-6 laptop:block laptop:py-15 motion-reduce:[mask-image:none]",
+        className,
+      )}
     >
       <div className="flex w-max motion-safe:animate-marquee motion-safe:group-hover/marquee:paused motion-reduce:w-full">
         <LogoList partners={partners} />

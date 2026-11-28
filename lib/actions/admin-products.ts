@@ -22,6 +22,7 @@ import {
 import { can } from "@/lib/auth/permissions";
 import { ActionError, FORBIDDEN, type ActionResult } from "./result";
 import { runAdminAction } from "./safe-action";
+import { MEDIA_UNUSED } from "@/lib/media/usage";
 
 /**
  * Admin product mutations (Product List, Add / Edit Product). Every action
@@ -442,7 +443,7 @@ export async function deleteProducts(input: unknown): Promise<ActionResult<{ arc
         const imgs = await tx.productImage.findMany({ where: { productId: { in: hard.map((r) => r.id) } }, select: { mediaId: true } });
         await tx.product.deleteMany({ where: { id: { in: hard.map((r) => r.id) } } });
         const orphans = await tx.media.findMany({
-          where: { id: { in: imgs.map((i) => i.mediaId) }, productImages: { none: {} }, categoryImages: { none: {} } },
+          where: { id: { in: imgs.map((i) => i.mediaId) }, ...MEDIA_UNUSED },
           select: { id: true, key: true },
         });
         await tx.media.deleteMany({ where: { id: { in: orphans.map((o) => o.id) } } });

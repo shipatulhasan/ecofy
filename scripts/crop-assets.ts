@@ -129,6 +129,8 @@ type Spec = {
   rect: Rect;
   erase?: Rect[];
   clean?: Clean[];
+  /** Opacity of a black hover overlay baked into the PNG; divided back out before cleaning. */
+  untint?: number;
 };
 
 const HOME = "Home.png";
@@ -293,7 +295,49 @@ const statusArt: Spec[] = [
   },
 ];
 
-const banners: Spec[] = [...bannerArt, ...bannerBgs, ...shopBgs, ...statusArt];
+// About page photos (absolute boxes: the frames nest relative and absolute children).
+const ABOUT = "About.png";
+const aboutBanners: Spec[] = [
+  { slug: "about-intro", png: ABOUT, node: "460:42012", abs: { x: 948, y: 395, w: 716, h: 492 }, rect: CARD_IMAGE.full },
+  { slug: "about-farmer", png: ABOUT, node: "516:1065", abs: { x: 0, y: 967, w: 960, h: 685 }, rect: CARD_IMAGE.full }, // stops before the text column (x 972); the photo has faded to white by then
+  { slug: "about-delivery", png: ABOUT, node: "460:40955", abs: { x: 881, y: 1732, w: 895, h: 606 }, rect: CARD_IMAGE.full },
+];
+
+// About → Our Awesome Team: photo area (top 280) of each "Team Card" (312×368).
+// Jenny Wilson is drawn in the hover state: the dark overlay is divided out and the
+// four social icons are rebuilt from the surrounding pixels.
+const team: Spec[] = (
+  [
+    ["jenny-wilson", "460:40918", 300],
+    ["jane-cooper", "460:40919", 636],
+    ["cody-fisher", "460:40920", 972],
+    ["robert-fox", "460:40921", 1308],
+  ] as const
+).map(([slug, node, x]) => ({
+  slug,
+  png: ABOUT,
+  node,
+  abs: { x, y: 2586, w: 312, h: 280 },
+  rect: CARD_IMAGE.full,
+  ...(slug === "jenny-wilson" && {
+    untint: 0.4,
+    clean: (
+      [
+        [83, 128, 16, 26, "ink"], // Facebook
+        [113, 119, 44, 44, "full"], // green Twitter disc
+        [168, 128, 22, 26, "ink"], // Pinterest
+        [210, 128, 26, 26, "ink"], // Instagram
+      ] as const
+    ).map(([x, y, w, h, kind]): Clean => ({
+      box: [x, y, w, h],
+      // Icons: mirror the plaid around the glyph. Disc: interpolate (mirroring copies the apron upward).
+      fill: kind === "ink" ? "texture" : "smooth",
+      ...(kind === "ink" && { ink: [INK.white], tol: 70, dilate: 4 }),
+    })),
+  }),
+}));
+
+const banners: Spec[] = [...bannerArt, ...bannerBgs, ...shopBgs, ...statusArt, ...aboutBanners];
 
 // Home → Latest News: image area of each "Blog Card" (424×324), date chip removed.
 const blog: Spec[] = [
@@ -308,6 +352,58 @@ const blog: Spec[] = [
   rect: CARD_IMAGE.full,
   clean: [{ box: [21, 239, 64, 64] }], // date chip
 }));
+
+// Blog_List.jpg → post covers: image area of each list "Blog Card" (424×494 at
+// "Blog" frame 300,347 + card offset), date chip removed. Row 2 / col 2 (market
+// photo with a baked-in play button) is skipped.
+const BLOG_LIST = "Blog_List.jpg";
+const blogList: Spec[] = (
+  [
+    ["post-1", "460:42451", 748, 424],
+    ["post-2", "460:42450", 1196, 424],
+    ["post-3", "604:19759", 748, 942],
+    ["post-4", "604:19890", 748, 1460],
+    ["post-5", "604:19891", 1196, 1460],
+    ["post-6", "604:19958", 748, 1978],
+    ["post-7", "604:19960", 1196, 1978],
+    ["post-8", "604:19959", 748, 2496],
+    ["post-9", "604:19996", 1196, 2496],
+  ] as const
+).map(([slug, node, x, y]) => ({
+  slug,
+  png: BLOG_LIST,
+  node,
+  abs: { x, y, w: 424, h: 324 },
+  rect: CARD_IMAGE.full,
+  clean: [{ box: [21, 239, 64, 64] }],
+}));
+
+// Single Blog.png: "Blog Detail" (531:15737) is a leaf instance, so these boxes
+// are measured on the pixels (non-white runs in the 872 column).
+const SINGLE_BLOG = "Single Blog.png";
+const blogDetail: Spec[] = [
+  { slug: "post-cover", png: SINGLE_BLOG, node: "531:15737", abs: { x: 300, y: 343, w: 872, h: 600 }, rect: CARD_IMAGE.full },
+  { slug: "inline-1", png: SINGLE_BLOG, node: "531:15737", abs: { x: 300, y: 1564, w: 424, h: 356 }, rect: CARD_IMAGE.full },
+  { slug: "inline-2", png: SINGLE_BLOG, node: "531:15737", abs: { x: 748, y: 1564, w: 424, h: 356 }, rect: CARD_IMAGE.full },
+];
+
+// In-post promo (872×250): the left text column is flat #0D1015, flattened so the
+// copy ("Summer Sales / Fresh Fruit / Up to 56% Off / Shop Now") renders live.
+const blogPromo: Spec[] = [
+  {
+    slug: "blog-promo-bg",
+    png: SINGLE_BLOG,
+    node: "531:15737",
+    abs: { x: 300, y: 2103, w: 872, h: 250 },
+    rect: CARD_IMAGE.full,
+    clean: [{ box: [8, 8, 400, 234] }],
+  },
+];
+
+// Single Blog.png author row avatar ("Cameron Williamson", 50×50).
+const blogAvatars: Spec[] = [
+  { slug: "cameron-williamson", png: SINGLE_BLOG, node: "531:15737", abs: { x: 300, y: 1126, w: 50, h: 50 }, rect: CARD_IMAGE.full },
+];
 
 // Home → Client Testimonials: avatar circles (56×56, 24px into each card, 174px down).
 const avatars: Spec[] = [
@@ -449,6 +545,7 @@ async function cut(spec: Spec, box: Box, mode: "photo" | "banner") {
       .toBuffer();
   }
 
+  if (spec.untint) img = await sharp(img).linear(1 / (1 - spec.untint), 0).png().toBuffer();
   if (spec.clean?.length) img = await inpaint(img, spec.clean);
 
   // 2. the image area inside the node
@@ -660,14 +757,15 @@ async function main() {
   const groups = [
     ["products", products, "photo"],
     ["categories", categories, "photo"],
-    ["banners", [...banners, ...pdpBanners], "banner"],
-    ["blog", blog, "banner"],
-    ["avatars", [...avatars, ...pdpAvatars], "banner"],
+    ["banners", [...banners, ...pdpBanners, ...blogPromo], "banner"],
+    ["blog", [...blog, ...blogList, ...blogDetail], "banner"],
+    ["avatars", [...avatars, ...pdpAvatars, ...blogAvatars], "banner"],
     ["logos", logos, "banner"],
     ["brands", brands, "banner"],
     ["instagram", instagram, "banner"],
     ["payments", payments, "banner"],
     ["icons", [...icons, ...pdpIcons], "banner"],
+    ["team", team, "banner"],
   ] as const satisfies readonly (readonly [AssetGroup, Spec[], "photo" | "banner"])[];
 
   for (const [dir, specs, mode] of groups) {

@@ -7,6 +7,7 @@ import { STATUS_PARAMS, type ProductListParams } from "@/lib/admin/products/para
 import { stockLevel, toTaka, type StockLevel } from "@/lib/admin/products/rules";
 import { mediaUrl } from "@/lib/storage";
 import type { ProductFormValues } from "@/lib/validations/admin-product";
+import { MEDIA_UNUSED, MEDIA_USED } from "@/lib/media/usage";
 
 /**
  * Admin product reads. Admin pages are dynamic and per-request: no "use cache"
@@ -303,10 +304,10 @@ export async function listMedia(p: MediaListParams): Promise<{ items: MediaItem[
   await requirePermission("products:read");
   const where: Prisma.MediaWhereInput = {
     // Abandoned product-form uploads aren't library items (the cleanup job removes them).
-    NOT: { key: { startsWith: "tmp/" }, productImages: { none: {} }, categoryImages: { none: {} } },
+    NOT: { key: { startsWith: "tmp/" }, ...MEDIA_UNUSED },
     ...(p.q && { OR: [{ originalName: { contains: p.q, mode: "insensitive" } }, { alt: { contains: p.q, mode: "insensitive" } }] }),
-    ...(p.used === "used" && { OR: [{ productImages: { some: {} } }, { categoryImages: { some: {} } }] }),
-    ...(p.used === "unused" && { productImages: { none: {} }, categoryImages: { none: {} } }),
+    ...(p.used === "used" && MEDIA_USED),
+    ...(p.used === "unused" && MEDIA_UNUSED),
   };
   const [total, rows] = await prisma.$transaction([
     prisma.media.count({ where }),
@@ -318,6 +319,8 @@ export async function listMedia(p: MediaListParams): Promise<{ items: MediaItem[
       include: {
         productImages: { take: 3, select: { product: { select: { id: true, name: true } } } },
         categoryImages: { take: 3, select: { id: true, name: true } },
+        postCovers: { take: 3, select: { id: true, title: true } },
+        postContent: { take: 3, select: { id: true, title: true } },
       },
     }),
   ]);
@@ -329,6 +332,7 @@ export async function listMedia(p: MediaListParams): Promise<{ items: MediaItem[
       usedBy: [
         ...m.productImages.map((i) => ({ ...i.product, href: `/admin/products/${i.product.id}` })),
         ...m.categoryImages.map((c) => ({ id: c.id, name: `${c.name} (category)`, href: `/admin/categories?edit=${c.id}` })),
+        ...[...m.postCovers, ...m.postContent].map((p) => ({ id: p.id, name: `${p.title} (post)`, href: `/admin/blog/${p.id}` })),
       ],
     })),
   };

@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2Icon } from "lucide-react";
+import { Link2Icon, Share2Icon } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { FacebookGlyph, SocialIcon } from "@/components/shared/social-icons";
@@ -25,6 +25,7 @@ export function ShareButtons({
   title,
   image,
   label = productCopy.share,
+  copyLink = false,
   className,
 }: {
   /** Absolute URL to share (/product/[slug], /wishlist). */
@@ -32,8 +33,10 @@ export function ShareButtons({
   title: string;
   /** Absolute image URL (Pinterest). */
   image?: string;
-  /** Row label ("Share item:" on products, "Share:" on the wishlist). */
-  label?: string;
+  /** Row label ("Share item:" on products, "Share:" on the wishlist); null hides it (blog post). */
+  label?: string | null;
+  /** Extra "copy link" button at the end (Single Blog.png). */
+  copyLink?: boolean;
   className?: string;
 }) {
   const canShare = useSyncExternalStore(noopSubscribe, hasNativeShare, () => false);
@@ -59,6 +62,7 @@ export function ShareButtons({
       toast.error("Couldn't copy the link.");
     }
   }
+  const copy = copyForInstagram;
 
   async function nativeShare() {
     try {
@@ -81,7 +85,7 @@ export function ShareButtons({
         </button>
       )}
       <div className={cn("items-center gap-2.5", canShare ? "hidden laptop:flex" : "flex")}>
-        <span className="text-copy text-text-body">{label}</span>
+        {label && <span className="text-copy text-text-body">{label}</span>}
         <ul className="flex items-center gap-1.25">
           {links.map((l) => (
             <li key={l.network}>
@@ -106,6 +110,13 @@ export function ShareButtons({
               <SocialIcon network="instagram" className="size-4.5" />
             </button>
           </li>
+          {copyLink && (
+            <li>
+              <button type="button" onClick={copy} aria-label="Copy link" className={cn(circle, "text-foreground")}>
+                <Link2Icon aria-hidden className="size-5" />
+              </button>
+            </li>
+          )}
         </ul>
       </div>
     </div>

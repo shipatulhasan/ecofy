@@ -85,7 +85,9 @@ const headRule =
 function WishlistTable({ rows, onRemove, shareUrl }: ListProps) {
   return (
     <div className="hidden rounded-lg border border-border bg-card laptop:block">
-      <div className="px-6">
+      {/* The header rule bleeds 1.5rem past the first/last cells into this padding;
+          the Table's own overflow-x-auto wrapper would turn that into a scrollbar. */}
+      <div className="px-6 [&_[data-slot=table-container]]:overflow-visible">
         <Table className="table-fixed">
           <colgroup>
             {COLS.map((c, i) => (

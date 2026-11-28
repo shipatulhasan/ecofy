@@ -19,6 +19,9 @@ import { orderNumberSchema } from "@/lib/validations/orders";
  *   the current URL on page loads. The page redirects too, but it streams (200 +
  *   client redirect), which crawlers don't treat as a move. One indexed lookup.
  *
+ * - /blog/[slug]: same for a renamed post's old slug (POST SlugRedirect); unknown,
+ *   draft and scheduled slugs get a real 404.
+ *
  * - /shop?category=<old-slug>: a renamed category's old slug (CATEGORY SlugRedirect)
  *   gets a 308 to the same URL with the current slug, for the same reason.
  *
@@ -58,6 +61,8 @@ export async function proxy(request: NextRequest) {
   }
 
   if (pathname.startsWith("/product/")) return productRedirect(request);
+
+  if (pathname.startsWith("/blog/")) return pathname === "/blog/feed.xml" ? NextResponse.next() : postRedirect(request);
 
   if (pathname === "/shop") return categoryRedirect(request);
 
@@ -134,6 +139,33 @@ async function productRedirect(request: NextRequest) {
   return NextResponse.redirect(url, 308);
 }
 
+/**
+ * /blog/[slug] page loads: a live post passes; a renamed post's old slug gets a
+ * real 308 (the page's own permanentRedirect streams as a 200); anything else
+ * (unknown, draft, scheduled) gets the storefront 404 with a real 404 status (the
+ * page's notFound() runs inside Suspense, after the 200 has been sent).
+ */
+async function postRedirect(request: NextRequest) {
+  if (!isPageLoad(request)) return NextResponse.next(); // router fetches: the page handles it
+  const slug = decodeURIComponent(request.nextUrl.pathname.slice("/blog/".length).split("/")[0] ?? "");
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return notFoundRewrite(request);
+  const visible = (p: { status: string; publishedAt: Date | null } | null | undefined) =>
+    !!p && p.status === "PUBLISHED" && !!p.publishedAt && p.publishedAt <= new Date();
+  const [current, hit] = await Promise.all([
+    prisma.post.findUnique({ where: { slug }, select: { status: true, publishedAt: true } }).catch(() => undefined),
+    prisma.slugRedirect
+      .findUnique({ where: { kind_fromSlug: { kind: "POST", fromSlug: slug } }, select: { post: { select: { slug: true, status: true, publishedAt: true } } } })
+      .catch(() => null),
+  ]);
+  if (current === undefined) return NextResponse.next(); // DB hiccup: let the page decide
+  if (visible(current)) return NextResponse.next();
+  const post = hit?.post;
+  if (!post || !visible(post) || post.slug === slug) return notFoundRewrite(request);
+  const url = new URL(`/blog/${post.slug}`, request.url);
+  url.search = request.nextUrl.search;
+  return NextResponse.redirect(url, 308);
+}
+
 async function categoryRedirect(request: NextRequest) {
   if (!isPageLoad(request)) return NextResponse.next(); // router fetches: the page handles it
   const slug = request.nextUrl.searchParams.get("category");
@@ -190,6 +222,7 @@ export const config = {
     "/account/:path*",
     "/quick/:path*",
     "/product/:path*",
+    "/blog/:slug",
     "/shop",
     "/sign-in",
     "/sign-up",

@@ -24,6 +24,7 @@ import { pgConnectionString } from "../lib/db/url";
 import { hashInviteToken, inviteExpiry, inviteUrl, newInviteToken } from "../lib/admin/invites";
 import { DEFAULT_STAFF_ROLE_ID, SUPER_ADMIN_ROLE_ID } from "../lib/admin/roles";
 import { seedDashboard } from "./seed-dashboard";
+import { seedBlog } from "./seed-blog";
 import { categories, subcategories, chineseCabbageReviews, products, REVIEW_BODIES, slugify, type SeedProduct, type SeedVariant } from "./seed-data";
 
 if (process.env.NODE_ENV === "production") {
@@ -46,11 +47,12 @@ const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) })
 
 // Real images cropped from the design PNGs (`pnpm assets:crop` → designs/assets/manifest.json).
 type ManifestEntry = { url: string; width: number; height: number };
+type ManifestGroup = "products" | "categories" | "banners" | "avatars" | "blog";
 const manifest = JSON.parse(
   readFileSync(resolve(import.meta.dirname, "../designs/assets/manifest.json"), "utf8"),
-) as Record<"products" | "categories" | "banners" | "avatars", Record<string, ManifestEntry>>;
+) as Record<ManifestGroup, Record<string, ManifestEntry>>;
 
-function asset(group: "products" | "categories" | "banners" | "avatars", slug: string): ManifestEntry {
+function asset(group: ManifestGroup, slug: string): ManifestEntry {
   const entry = manifest[group][slug];
   if (!entry) throw new Error(`No image for ${group}/${slug} in designs/assets/manifest.json — add it to scripts/crop-assets.ts`);
   return entry;
@@ -67,7 +69,7 @@ const cents = (taka: number) => Math.round(taka * 100);
 /** Empties the folders the app writes to in this branch's bucket. */
 async function resetBucket() {
   const keys: string[] = [];
-  for (const prefix of ["products/", "categories/", "media/", "tmp/"]) for await (const o of neonStorage.list(prefix)) keys.push(o.key);
+  for (const prefix of ["products/", "categories/", "posts/", "media/", "tmp/"]) for await (const o of neonStorage.list(prefix)) keys.push(o.key);
   await neonStorage.delete(keys);
   return keys.length;
 }
@@ -82,7 +84,12 @@ function uploadCategoryImage(categoryId: string, group: "products" | "categories
   return uploadImage(group, assetSlug, storageKeys.category(categoryId, randomUUID(), "png"), alt);
 }
 
-async function uploadImage(group: "products" | "categories", assetSlug: string, key: string, alt: string): Promise<string> {
+async function uploadImage(group: ManifestGroup, assetSlug: string, key: string, alt: string): Promise<string> {
+  return (await uploadMedia(group, assetSlug, key, alt)).id;
+}
+
+/** Uploads one manifest crop and creates its Media row (with blur); returns what inline <img> tags need. */
+async function uploadMedia(group: ManifestGroup, assetSlug: string, key: string, alt: string) {
   const a = asset(group, assetSlug);
   const file = await readFile(resolve(import.meta.dirname, "../designs/assets", a.url.replace(/^\/seed\//, "")));
   const blur = await sharp(file).resize(16, 16, { fit: "inside" }).webp({ quality: 40 }).toBuffer();
@@ -99,9 +106,9 @@ async function uploadImage(group: "products" | "categories", assetSlug: string, 
       alt,
       blurDataURL: `data:image/webp;base64,${blur.toString("base64")}`,
     },
-    select: { id: true },
+    select: { id: true, url: true, width: true, height: true },
   });
-  return media.id;
+  return media;
 }
 
 /** Variant prices: regular/sale + the derived selling price for the product's sale window. */
@@ -177,6 +184,8 @@ const users: SeedUser[] = [
   { key: "staff", name: "Olivia Rhye", email: "staff@ecofy.test", role: "STAFF", staffRoleId: DEFAULT_STAFF_ROLE_ID, phone: "01711000121", createdDaysAgo: 120 },
   // Control Authority role list: one member per preset.
   { key: "editor", name: "Esther Howard", email: "editor@ecofy.test", role: "STAFF", staffRoleId: "role_editor", phone: "01711000122", createdDaysAgo: 90 },
+  // Blog author (Single Blog.png author row; avatar cropped from it).
+  { key: "author", name: "Cameron Williamson", email: "cameron.williamson@ecofy.test", role: "STAFF", staffRoleId: "role_editor", image: asset("avatars", "cameron-williamson").url, createdDaysAgo: 100 },
   { key: "support", name: "Devon Lane", email: "support@ecofy.test", role: "STAFF", staffRoleId: "role_support", phone: "01711000123", createdDaysAgo: 60 },
   { key: "dianne", name: "Dianne Russell", email: "dianne.russell@ecofy.test", phone: "01712555011", createdDaysAgo: 600 },
   { key: "john", name: "John Doe", email: "john.doe@ecofy.test", phone: "01813000001", createdDaysAgo: 320 },
@@ -195,6 +204,7 @@ async function reset() {
   // Table names are the Prisma model names (no @@map).
   await prisma.$executeRawUnsafe(`
     TRUNCATE "AuditLog", "AdminInvite", "OrderStatusHistory", "Payment", "OrderItem", "Order", "Settings", "ShippingZone", "GatewayToken", "CartItem", "Cart", "Wishlist", "Review", "ProductAttribute",
+             "PostComment", "Post", "PostCategory", "PostTag",
              "ProductImage", "Media", "SlugRedirect", "Variant", "Product", "Category", "Address", "Coupon",
              "Session", "Account", "Verification", "TwoFactor", "User"
     RESTART IDENTITY CASCADE`);
@@ -412,6 +422,8 @@ async function main() {
   const u = await seedUsers();
   const catalog = await seedCatalog();
   console.log(`✔ ${users.length} users, ${categories.length} categories, ${products.length} products`);
+  const blog = await seedBlog(prisma, uploadMedia, u.author!);
+  console.log(`✔ blog: ${blog.posts} posts (${blog.published} published, 1 draft, 1 scheduled), ${blog.comments} approved comments`);
 
   // Store settings + shipping zones (lib/queries/settings.ts). Remote hill districts
   // have no COD so "district not allowed" can be tested.

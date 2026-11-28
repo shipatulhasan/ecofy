@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import type { Storage } from "@/lib/storage/core";
+import { MEDIA_UNUSED, MEDIA_USED } from "@/lib/media/usage";
 
 /**
  * Deletes abandoned product-form uploads: objects under tmp/ older than
@@ -17,13 +18,13 @@ export async function cleanupTmpUploads(db: PrismaClient, store: Storage, maxAge
   if (stale.length === 0) return { deleted: 0, kept: 0 };
 
   const used = await db.media.findMany({
-    where: { key: { in: stale }, OR: [{ productImages: { some: {} } }, { categoryImages: { some: {} } }] },
+    where: { key: { in: stale }, ...MEDIA_USED },
     select: { key: true },
   });
   const keep = new Set(used.map((u) => u.key));
   const doomed = stale.filter((k) => !keep.has(k));
 
-  await db.media.deleteMany({ where: { key: { in: doomed }, productImages: { none: {} }, categoryImages: { none: {} } } });
+  await db.media.deleteMany({ where: { key: { in: doomed }, ...MEDIA_UNUSED } });
   await store.delete(doomed);
   return { deleted: doomed.length, kept: keep.size };
 }

@@ -11,6 +11,7 @@ import { mediaUrl, publicUrl, storage, storageKeys } from "@/lib/storage";
 import { confirmUploadSchema, mediaAltSchema, mediaIdsSchema, uploadRequestSchema } from "@/lib/validations/admin-product";
 import { ActionError, type ActionResult } from "./result";
 import { runAdminAction } from "./safe-action";
+import { MEDIA_UNUSED } from "@/lib/media/usage";
 
 /**
  * Product Media uploads, straight from the browser to Neon Object Storage:
@@ -114,18 +115,25 @@ export async function deleteMedia(input: unknown): Promise<ActionResult<{ delete
         originalName: true,
         productImages: { select: { product: { select: { name: true } } }, take: 1 },
         categoryImages: { select: { name: true }, take: 1 },
+        postCovers: { select: { title: true }, take: 1 },
+        postContent: { select: { title: true }, take: 1 },
       },
     });
-    const inUse = rows.filter((r) => r.productImages.length > 0 || r.categoryImages.length > 0);
+    const inUse = rows.filter((r) => r.productImages.length + r.categoryImages.length + r.postCovers.length + r.postContent.length > 0);
     if (inUse.length > 0) {
       const names = inUse
-        .map((r) => `${r.originalName} (${r.productImages[0]?.product.name ?? `${r.categoryImages[0]!.name} category`})`)
+        .map((r) => {
+          const owner =
+            r.productImages[0]?.product.name ??
+            (r.categoryImages[0] ? `${r.categoryImages[0].name} category` : `post "${(r.postCovers[0] ?? r.postContent[0])!.title}"`);
+          return `${r.originalName} (${owner})`;
+        })
         .slice(0, 3)
         .join(", ");
-      throw new ActionError(`Still in use: ${names}. Remove it from the product or category first.`);
+      throw new ActionError(`Still in use: ${names}. Remove it from the product, category or post first.`);
     }
     await prisma.$transaction(async (tx) => {
-      await tx.media.deleteMany({ where: { id: { in: rows.map((r) => r.id) }, productImages: { none: {} }, categoryImages: { none: {} } } });
+      await tx.media.deleteMany({ where: { id: { in: rows.map((r) => r.id) }, ...MEDIA_UNUSED } });
       await logAudit(
         { actorId: actor.id, action: "media.delete", entity: "Media", before: { ids: rows.map((r) => r.id), keys: rows.map((r) => r.key) } },
         tx,

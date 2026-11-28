@@ -139,13 +139,15 @@ export function WishlistLink() {
 
 /**
  * Below laptop, sub-pages get a back chevron before the logo in the compact app
- * bar (account sub-pages, password reset). It goes to the parent screen, not
+ * bar (account sub-pages, password reset, About). It goes to the parent screen, not
  * history, so a deep link still has somewhere sensible to go.
  */
 export function backTarget(pathname: string): { href: string; label: string } | null {
   if (/^\/account\/orders\/[^/]+$/.test(pathname)) return { href: "/account/orders", label: "Back to orders" };
   if (pathname.startsWith("/account/")) return { href: "/account", label: "Back to account" };
   if (pathname === "/forgot-password" || pathname === "/reset-password") return { href: "/sign-in", label: "Back to sign in" };
+  if (pathname === "/about") return { href: "/", label: "Back to home" };
+  if (/^\/blog\/[^/]+$/.test(pathname)) return { href: "/blog", label: "Back to blog" };
   return null;
 }
 
@@ -175,7 +177,8 @@ function ActiveBackButton() {
 
 /**
  * Screens without the header's search row: search itself, the shop listing (its own
- * search + filter toolbar), cart / checkout and the auth / account flows.
+ * search + filter toolbar), cart / checkout, the auth / account flows, About and the
+ * blog (its own app headers with search).
  */
 const SEARCH_ROW_HIDDEN_ON = [
   "/search",
@@ -187,6 +190,8 @@ const SEARCH_ROW_HIDDEN_ON = [
   "/sign-up",
   "/forgot-password",
   "/reset-password",
+  "/about",
+  "/blog",
 ] as const;
 
 /**

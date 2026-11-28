@@ -73,6 +73,20 @@
     --app-header-h: 0px;
   }
 }
+/* Blog list app header (blog/blog-app-header.tsx): 3.75rem bar + 2.875rem category chips + 1 hairline. */
+:root:has([data-app-header="blog"]) {
+  --app-header-h: calc(6.625rem + 1px + env(safe-area-inset-top));
+  @variant laptop {
+    --app-header-h: 0px;
+  }
+}
+/* Single post app header (blog/post/post-app-header.tsx): 3.75rem bar + 1 hairline. */
+:root:has([data-app-header="post"]) {
+  --app-header-h: calc(3.75rem + 1px + env(safe-area-inset-top));
+  @variant laptop {
+    --app-header-h: 0px;
+  }
+}
 @media (width < 64rem) {
   :root:has([data-app-header]) [data-slot="site-header"] {
     display: none;
@@ -603,6 +617,216 @@ html:not([data-currency="USD"]) [data-cur="USD"] {
     font-weight: 500;
     font-size: var(--text-lead);
     line-height: var(--text-lead--line-height);
+  }
+}
+
+/*
+ * Single blog post body (lib/blog/html.ts allowlist, rendered by lib/blog/content.tsx).
+ * Laptop+ metrics from Single Blog.png (design px at 1920): body 18/27 muted, the
+ * first paragraph is the 20/30 medium lead, 24 between blocks (16 after the lead),
+ * 2-up image grid with a 24 gap. Below laptop: 16px text at 1.6 for reading comfort.
+ * Blocks the PNG doesn't show (h2–h4, lists, quote, table, code) follow the same rhythm.
+ * Tables and code scroll inside their own box, never the page.
+ */
+@utility post-prose {
+  color: var(--color-muted-foreground);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+
+  & > * + * {
+    margin-top: 1.25rem;
+  }
+  & > p:first-child {
+    color: var(--color-foreground);
+    font-weight: 500;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  & > p:first-child + * {
+    margin-top: 1rem;
+  }
+  & :where(h2, h3, h4) {
+    color: var(--color-foreground);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  & > :where(h2, h3, h4) {
+    margin-top: 1.75rem;
+  }
+  & > :where(h2, h3, h4) + * {
+    margin-top: 0.75rem;
+  }
+  & h2 {
+    font-size: 1.375rem;
+  }
+  & h3 {
+    font-size: 1.1875rem;
+  }
+  & h4 {
+    font-size: 1.0625rem;
+  }
+  & :where(ul, ol) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  & ul > li {
+    position: relative;
+    padding-left: 1.75rem;
+  }
+  & ul > li::before,
+  & ul > li::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc((1lh - 1.25rem) / 2);
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  & ul > li::before {
+    border-radius: 9999px;
+    background: var(--color-primary);
+  }
+  & ul > li::after {
+    background: var(--color-primary-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.2 10.3l2.5 2.5 5.1-5.3'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  & ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  & ol > li::marker {
+    color: var(--color-foreground);
+    font-weight: 500;
+  }
+  & :where(strong, b) {
+    font-weight: 500;
+    color: var(--color-foreground);
+  }
+  & a {
+    color: var(--color-primary-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  & blockquote {
+    border-left: 2px solid var(--color-primary);
+    background: var(--color-muted);
+    border-radius: 0 0.5rem 0.5rem 0;
+    padding: 1rem 1.25rem;
+    color: var(--color-foreground);
+    font-size: 1.0625rem;
+    font-style: italic;
+  }
+  & hr {
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+  & :where(img) {
+    border-radius: 0.5rem;
+    width: 100%;
+    height: auto;
+  }
+  & figure figcaption {
+    margin-top: 0.5rem;
+    font-size: var(--text-caption);
+    text-align: center;
+  }
+  & .post-gallery {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  & .post-gallery img {
+    aspect-ratio: 424 / 356;
+    object-fit: cover;
+  }
+  & :not(pre) > code {
+    border-radius: 0.25rem;
+    background: var(--color-muted-strong);
+    padding: 0.1em 0.35em;
+    color: var(--color-foreground);
+    font-size: 0.875em;
+  }
+  & pre {
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 0.5rem;
+    background: var(--color-muted);
+    border: 1px solid var(--color-border);
+    padding: 1rem;
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    white-space: pre;
+  }
+  & [data-slot="post-table"] {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+  }
+  & table {
+    width: 100%;
+    min-width: 28rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  & :where(th, td) {
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.625rem 1rem;
+    text-align: left;
+  }
+  & th {
+    background: var(--color-muted);
+    color: var(--color-foreground);
+    font-weight: 500;
+  }
+  & tr:last-child td {
+    border-bottom: 0;
+  }
+
+  @variant laptop {
+    font-size: 1.125rem;
+    line-height: 1.5;
+
+    & > * + * {
+      margin-top: 1.5rem;
+    }
+    & > p:first-child {
+      font-size: 1.25rem;
+      line-height: 1.5;
+    }
+    & > p:first-child + * {
+      margin-top: 1rem;
+    }
+    & > :where(h2, h3, h4) {
+      margin-top: 2rem;
+    }
+    & h2 {
+      font-size: 1.75rem;
+    }
+    & h3 {
+      font-size: 1.375rem;
+    }
+    & h4 {
+      font-size: 1.25rem;
+    }
+    & .post-gallery {
+      gap: 1.5rem;
+      grid-template-columns: 1fr 1fr;
+    }
+    & blockquote {
+      font-size: 1.25rem;
+      padding: 1.25rem 1.5rem;
+    }
+    & pre {
+      font-size: 0.9375rem;
+    }
+    & table {
+      font-size: 1rem;
+    }
   }
 }
 

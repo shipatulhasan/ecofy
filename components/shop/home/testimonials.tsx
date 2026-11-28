@@ -5,6 +5,7 @@ import { Container } from "@/components/shared/container";
 import { Rail, RailItem } from "@/components/shared/rail";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Partner, Section, Testimonial } from "@/lib/config/home";
+import { cn } from "@/lib/utils";
 import { getHomeTestimonials } from "@/lib/queries/reviews";
 import { TestimonialCard } from "../testimonial-card";
 import { TestimonialsCarousel } from "./testimonials-carousel";
@@ -22,13 +23,16 @@ export function Testimonials({
   section,
   samples,
   partners,
+  className,
 }: {
   section: Section;
   samples: readonly Testimonial[];
   partners: readonly Partner[];
+  /** Band spacing per page (About uses the PNG's 100 above and below). */
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-3 bg-muted-strong py-5 laptop:block laptop:py-15">
+    <div className={cn("flex flex-col gap-3 bg-muted-strong py-5 laptop:block laptop:py-15", className)}>
       {/* Reveal the content, not the band, so the gray background never fades. */}
       <Container className="reveal">
         <Suspense fallback={<TestimonialsSkeleton title={section.title} />}>

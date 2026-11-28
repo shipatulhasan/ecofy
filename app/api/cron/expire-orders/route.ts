@@ -7,10 +7,12 @@ import { pruneRateLimits } from "@/lib/rate-limit";
 import { revalidateTag } from "next/cache";
 import { syncScheduledPrices } from "@/lib/admin/products/schedule";
 import { CacheTags } from "@/lib/cache-tags";
+import { publishDuePosts } from "@/lib/blog/schedule";
 
 /**
  * PENDING_PAYMENT orders unpaid after 30 minutes → EXPIRED, stock released.
- * Also opens/closes product sale windows (Add Product "Expiration").
+ * Also opens/closes product sale windows (Add Product "Expiration") and publishes
+ * scheduled blog posts whose time has come.
  * Scheduled by vercel.json (every 5 min); call with `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(request: Request) {
@@ -30,5 +32,13 @@ export async function GET(request: Request) {
     for (const s of prices.slugs) revalidateTag(CacheTags.product(s), "max");
     for (const c of prices.categorySlugs) revalidateTag(CacheTags.productsInCategory(c), "max");
   }
-  return Response.json({ expired, salePrices: prices.slugs.length });
+  const posts = await publishDuePosts().catch((e) => {
+    console.error("[cron] scheduled posts", e);
+    return [] as string[];
+  });
+  if (posts.length > 0) {
+    revalidateTag(CacheTags.posts, "max");
+    for (const s of posts) revalidateTag(CacheTags.post(s), "max");
+  }
+  return Response.json({ expired, salePrices: prices.slugs.length, publishedPosts: posts.length });
 }

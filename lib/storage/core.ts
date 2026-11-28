@@ -135,6 +135,8 @@ export const storageKeys = {
   library: (uuid: string, ext: string) => `media/${uuid}.${ext}`,
   product: (productId: string, uuid: string, ext: string) => `products/${productId}/${uuid}.${ext}`,
   category: (categoryId: string, uuid: string, ext: string) => `categories/${categoryId}/${uuid}.${ext}`,
+  /** Blog post cover + inline images. */
+  post: (postId: string, uuid: string, ext: string) => `posts/${postId}/${uuid}.${ext}`,
   /** Admin General Info → profile photo (re-encoded 256×256 WebP). */
   avatar: (userId: string, uuid: string) => `avatars/${userId}/${uuid}.webp`,
   /** Admin Settings → Store logo / favicon, SEO OG image. */
