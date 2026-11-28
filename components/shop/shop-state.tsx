@@ -18,6 +18,8 @@ type ShopState = {
   user: ShopUserState["user"];
   /** Product ids. Updated optimistically by the heart buttons. */
   wishlist: ReadonlySet<string>;
+  /** Mobile header "Deliver to" line; null = not known (the picker sheet asks). */
+  deliverTo: string | null;
   setWishlisted: (productId: string, wishlisted: boolean) => void;
   hydrate: (state: Omit<ShopUserState, "cart">) => void;
 };
@@ -28,6 +30,7 @@ export function ShopStateProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<ShopUserState["user"]>(null);
   const [wishlist, setWishlist] = useState<ReadonlySet<string>>(() => new Set());
+  const [deliverTo, setDeliverTo] = useState<string | null>(null);
 
   const setWishlisted = useCallback((productId: string, on: boolean) => {
     setWishlist((prev) => {
@@ -42,12 +45,13 @@ export function ShopStateProvider({ children }: { children: React.ReactNode }) {
   const hydrate = useCallback((s: Omit<ShopUserState, "cart">) => {
     setUser(s.user);
     setWishlist(new Set(s.wishlist));
+    setDeliverTo(s.deliverTo);
     setReady(true);
   }, []);
 
   const value = useMemo<ShopState>(
-    () => ({ ready, user, wishlist, setWishlisted, hydrate }),
-    [ready, user, wishlist, setWishlisted, hydrate],
+    () => ({ ready, user, wishlist, deliverTo, setWishlisted, hydrate }),
+    [ready, user, wishlist, deliverTo, setWishlisted, hydrate],
   );
 
   return <ShopStateContext value={value}>{children}</ShopStateContext>;

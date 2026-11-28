@@ -49,7 +49,7 @@ export function ShareButtons({
   ];
 
   const circle =
-    "press grid size-10 place-items-center rounded-full tap-target transition-colors hover:bg-primary hover:text-primary-foreground";
+    "press grid size-10 place-items-center rounded-full tap-target transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:bg-primary focus-visible:text-primary-foreground";
 
   async function copyForInstagram() {
     try {
@@ -83,14 +83,15 @@ export function ShareButtons({
       <div className={cn("items-center gap-2.5", canShare ? "hidden laptop:flex" : "flex")}>
         <span className="text-copy text-text-body">{label}</span>
         <ul className="flex items-center gap-1.25">
-          {links.map((l, i) => (
+          {links.map((l) => (
             <li key={l.network}>
               <a
                 href={l.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={l.label}
-                className={cn(circle, i === 0 ? "bg-primary text-primary-foreground hover:bg-brand-dark" : "text-foreground")}
+                // Every network rests grey; green is the hover / focus state.
+                className={cn(circle, "text-foreground")}
               >
                 {l.network === "facebook" ? (
                   <FacebookGlyph className="size-5" />

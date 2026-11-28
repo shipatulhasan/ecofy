@@ -1,10 +1,10 @@
-import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Container } from "@/components/shared/container";
 import { PageTransition } from "@/components/shared/page-transition";
 import { CategoryTile } from "@/components/shop/category-tile";
+import { SearchField } from "@/components/shop/search/search-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategories } from "@/lib/queries/catalog";
 
@@ -23,20 +23,7 @@ export default function SearchPage() {
       <Container className="flex flex-col gap-section py-6 laptop:py-section">
         <div className="flex flex-col gap-4">
           <h1 className="text-h1">Search</h1>
-          <form action="/shop" role="search">
-            <label className="flex h-12 w-full items-center gap-2 rounded-full border border-border bg-card px-4 focus-within:border-primary">
-              <span className="sr-only">Search products</span>
-              <SearchIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-              <input
-                type="search"
-                name="q"
-                enterKeyHint="search"
-                autoComplete="off"
-                placeholder="Search fruit, vegetables, snacks…"
-                className="min-w-0 flex-1 bg-transparent text-lead text-foreground outline-none placeholder:text-muted-foreground"
-              />
-            </label>
-          </form>
+          <SearchField />
         </div>
 
         <section aria-labelledby="browse-categories" className="flex flex-col gap-4">

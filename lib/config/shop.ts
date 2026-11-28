@@ -21,6 +21,33 @@ export const shopContent = {
     ] satisfies { value: ShopSort; label: string }[],
   },
   results: { suffix: "Results Found", singular: "Result Found" },
+  /** Mobile app listing (designs/mobile/Shop.dc.html), below laptop only. */
+  app: {
+    allProducts: "All Products",
+    all: "All",
+    results: (n: number) => `${n} ${n === 1 ? "result" : "results"}`,
+    sortPrefix: "Sort:",
+    sortTitle: "Sort by",
+    /** The sort sheet's rows (the desktop Select keeps `sort.options`, incl. Name). */
+    sortOptions: [
+      { value: "latest", label: "Latest" },
+      { value: "popular", label: "Popularity" },
+      { value: "price-asc", label: "Price: low to high" },
+      { value: "price-desc", label: "Price: high to low" },
+      { value: "rating", label: "Top rated" },
+    ] satisfies { value: ShopSort; label: string }[],
+    view: { label: "View", grid: "Grid view", list: "List view" },
+    showResults: (n: number | null) => (n == null ? "Show results" : `Show ${n} ${n === 1 ? "result" : "results"}`),
+    clear: "Clear",
+    min: "Min",
+    max: "Max",
+    showing: (shown: number, total: number) => `Showing ${shown} of ${total} products`,
+    loadMore: "Load more",
+    loadError: "Couldn't load more products. Try again.",
+    inStock: "In stock",
+    outOfStock: "Out of stock",
+    chooseOptions: (name: string) => `Choose options for ${name}`,
+  },
   filters: {
     button: "Filter",
     sheetTitle: "Filters",
@@ -41,6 +68,8 @@ export const shopContent = {
     title: "Discount",
     subtitle: "on your first order",
     cta: { label: "Shop Now", href: "/shop?category=fresh-vegetables" },
+    /** Mobile in-grid promo card link text. */
+    mobileCta: "Shop now",
     image: asset("banners", "shop-discount-bg"),
   },
   saleProducts: "Sale Products",

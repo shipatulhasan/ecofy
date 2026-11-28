@@ -4,7 +4,7 @@ import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { CacheTags } from "@/lib/cache-tags";
 import type { Prisma } from "@/lib/generated/prisma/client";
-import { SHOP_PAGE_SIZE, type ShopFilters, type ShopSort } from "@/lib/shop-params";
+import { SHOP_MAX_CUMULATIVE_PAGES, SHOP_PAGE_SIZE, type ShopFilters, type ShopSort } from "@/lib/shop-params";
 import { productCardSelect, toCards, visibleCategoryWhere, type ProductCardData } from "./catalog";
 
 /**
@@ -83,6 +83,51 @@ async function loadShopPage(filters: ShopFilters): Promise<ShopPage> {
     page: filters.page,
     totalPages: Math.ceil(total / SHOP_PAGE_SIZE),
   };
+}
+
+/**
+ * Mobile "Load more" list: pages 1..N in one read, so `?page=N` (reload, deep link,
+ * back after the client appended pages) rebuilds the whole list on the server. The
+ * laptop tree shows page N only, so it keeps using getShopProducts. Capped at
+ * SHOP_MAX_CUMULATIVE_PAGES; beyond that the list starts at page N − cap + 1.
+ */
+export function getShopProductsUpTo(filters: ShopFilters): Promise<ShopPage & { firstPage: number }> {
+  return loadShopRangeOnce(JSON.stringify(filters));
+}
+const loadShopRangeOnce = cache((json: string) => loadShopRange(JSON.parse(json) as ShopFilters));
+
+async function loadShopRange(filters: ShopFilters): Promise<ShopPage & { firstPage: number }> {
+  "use cache";
+  cacheTag(CacheTags.products);
+  cacheLife("hours");
+
+  const firstPage = Math.max(1, filters.page - SHOP_MAX_CUMULATIVE_PAGES + 1);
+  const where = shopWhere(filters);
+  const [total, rows] = await prisma.$transaction([
+    prisma.product.count({ where }),
+    prisma.product.findMany({
+      where,
+      orderBy: ORDER_BY[filters.sort],
+      skip: (firstPage - 1) * SHOP_PAGE_SIZE,
+      take: (filters.page - firstPage + 1) * SHOP_PAGE_SIZE,
+      select: productCardSelect,
+    }),
+  ]);
+  return {
+    products: toCards(rows),
+    total,
+    page: filters.page,
+    totalPages: Math.ceil(total / SHOP_PAGE_SIZE),
+    firstPage,
+  };
+}
+
+/** Result count only: the filter sheet's live "Show N results" (GET /api/shop/count). */
+export async function countShopProducts(filters: ShopFilters): Promise<number> {
+  "use cache";
+  cacheTag(CacheTags.products);
+  cacheLife("hours");
+  return prisma.product.count({ where: shopWhere(filters) });
 }
 
 // ───────────────────────── filter options ─────────────────────────

@@ -9,6 +9,8 @@ export const CacheTags = {
   product: (slug: string) => `product:${slug}`,
   productsInCategory: (categorySlug: string) => `category-products:${categorySlug}`,
   reviews: (productId: string) => `reviews:${productId}`,
+  /** Home "Client Testimonials" (latest good reviews across products). submitReview() expires it. */
+  homeReviews: "home-reviews",
   coupons: "coupons",
   /** Store settings + shipping zones (lib/queries/settings.ts). */
   settings: "settings",

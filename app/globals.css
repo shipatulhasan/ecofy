@@ -41,25 +41,64 @@
  *   --app-bottom-nav  space the bottom tab bar covers (incl. bottom safe area); 0 when
  *                     the bar is absent (checkout, admin), hidden (keyboard) or ≥ laptop
  *   --app-bottom-safe bottom safe area NOT already covered by the tab bar
+ *   --app-mini-cart   space the mini-cart bar takes above the tab bar; 0 when absent
  * The bar is detected with :has(), so routes that don't render it get 0 automatically.
  */
 :root {
   /* The storefront font, resolved here at the root so it survives .theme-admin's
      --font-sans remap: the logo wordmark is Poppins in both themes (font-logo). */
   --font-brand-family: var(--font-sans);
-  --app-header-h: calc(4rem + env(safe-area-inset-top));
+  /* Header (site-header.tsx): 0.875rem top + 2.75rem row + 0.75rem bottom + 1px border. */
+  --app-header-h: calc(4.375rem + 1px + env(safe-area-inset-top));
   --app-bottom-nav: 0px;
   --app-bottom-safe: env(safe-area-inset-bottom);
+  --app-mini-cart: 0px;
   @variant laptop {
     --app-header-h: 0px;
   }
 }
+/* + the search row (0.625rem gap + 2.875rem field) on screens that show it. */
+:root:has([data-slot="header-search"]) {
+  --app-header-h: calc(7.875rem + 1px + env(safe-area-inset-top));
+  @variant laptop {
+    --app-header-h: 0px;
+  }
+}
+/* Screens with their own app header (`data-app-header`, the Shop listing: listing/app-header.tsx)
+   replace the site header below laptop. 3.75rem bar + 2.875rem chips + 3.25rem toolbar + 2 hairlines.
+   Scoped below laptop (64rem) for the same minifier reason as the app-screen rule below. */
+:root:has([data-app-header]) {
+  --app-header-h: calc(9.875rem + 2px + env(safe-area-inset-top));
+  @variant laptop {
+    --app-header-h: 0px;
+  }
+}
+@media (width < 64rem) {
+  :root:has([data-app-header]) [data-slot="site-header"] {
+    display: none;
+  }
+}
+/* Tab bar (bottom-nav.tsx): 1px border + 0.375rem top + 3.75rem tabs + max(0.875rem, home indicator). */
 :root:has([data-slot="bottom-nav"]) {
-  --app-bottom-nav: calc(4rem + env(safe-area-inset-bottom));
+  --app-bottom-nav: calc(4.125rem + 1px + max(0.875rem, env(safe-area-inset-bottom)));
   --app-bottom-safe: 0px;
   @variant laptop {
     --app-bottom-nav: 0px;
     --app-bottom-safe: env(safe-area-inset-bottom);
+  }
+}
+/* Mini-cart bar (mini-cart-bar.tsx): 3.5rem bar + 0.75rem above the tab bar. It gives way
+   to a screen's own StickyActionBar (PDP "Add to cart"). */
+:root:has([data-slot="mini-cart-bar"]) {
+  --app-mini-cart: 4.25rem;
+  @variant laptop {
+    --app-mini-cart: 0px;
+  }
+}
+:root:has([data-slot="sticky-action-bar"]) {
+  --app-mini-cart: 0px;
+  & [data-slot="mini-cart-bar"] {
+    display: none;
   }
 }
 /* On-screen keyboard: hide the tab bar while a text field has focus (iOS floats fixed
@@ -74,7 +113,8 @@
   ) {
   --app-bottom-nav: 0px;
   --app-bottom-safe: env(safe-area-inset-bottom);
-  & [data-slot="bottom-nav"] {
+  --app-mini-cart: 0px;
+  & :is([data-slot="bottom-nav"], [data-slot="mini-cart-bar"]) {
     display: none;
   }
 }
@@ -418,7 +458,7 @@ html:not([data-currency="USD"]) [data-cur="USD"] {
   body {
     @apply bg-background text-foreground;
     /* Content never hides behind the tab bar / home indicator (see App shell above). */
-    padding-bottom: calc(var(--app-bottom-nav) + var(--app-bottom-safe));
+    padding-bottom: calc(var(--app-bottom-nav) + var(--app-mini-cart) + var(--app-bottom-safe));
   }
   /* Native-app touch: no gray tap flash, no double-tap-zoom delay on controls. */
   html {

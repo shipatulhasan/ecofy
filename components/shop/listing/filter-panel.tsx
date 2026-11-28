@@ -8,15 +8,45 @@ import { BrandFilter, CategoryFilter, PriceFilter, RatingFilter, StockFilter, Ta
 const SECTIONS = ["categories", "price", "rating", "tags", "brands", "availability"] as const;
 
 /**
- * The Shop filter sidebar (Shop.png): collapsible sections separated by lines.
- * Used in the laptop+ sidebar and in the mobile/tablet Sheet. Options are cached
- * ("use cache" + products/categories tags); the controls are client leaves that
- * read the URL, so render this inside <Suspense>.
+ * The Shop filters, one panel for both layouts. Options are cached ("use cache" +
+ * products/categories tags); the controls are client leaves that read the URL (or
+ * the sheet's draft), so render this inside <Suspense>.
+ *
+ * - "sidebar" (Shop.png, laptop+): collapsible sections separated by lines.
+ * - "sheet" (designs/mobile/Shop.dc.html, the mobile filter bottom sheet): plain
+ *   sections, all open, inside <FilterSheet>'s draft provider.
  */
-export async function FilterPanel({ className }: { className?: string }) {
+export async function FilterPanel({ className, variant = "sidebar" }: { className?: string; variant?: "sidebar" | "sheet" }) {
   await connection();
   const options = await getShopFilterOptions();
   const t = shopContent.filters;
+
+  if (variant === "sheet") {
+    return (
+      <div className={cn("flex flex-col gap-5.5", className)}>
+        <SheetSection title={t.categories}>
+          <CategoryFilter categories={options.categories} />
+        </SheetSection>
+        <SheetSection title={t.price}>
+          <PriceFilter bounds={options.price} />
+        </SheetSection>
+        <SheetSection title={t.rating}>
+          <RatingFilter />
+        </SheetSection>
+        <SheetSection title={t.tags}>
+          <TagFilter tags={options.tags} />
+        </SheetSection>
+        {options.brands.length > 0 && (
+          <SheetSection title={t.brands}>
+            <BrandFilter brands={options.brands} />
+          </SheetSection>
+        )}
+        <SheetSection title={t.availability}>
+          <StockFilter />
+        </SheetSection>
+      </div>
+    );
+  }
 
   return (
     <Accordion type="multiple" defaultValue={[...SECTIONS]} className={cn("border-b border-border", className)}>
@@ -53,5 +83,14 @@ function Section({ value, title, children }: { value: string; title: string; chi
       </AccordionTrigger>
       <AccordionContent className="pb-6">{children}</AccordionContent>
     </AccordionItem>
+  );
+}
+
+function SheetSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-1">
+      <h3 className="text-base font-semibold text-foreground">{title}</h3>
+      {children}
+    </section>
   );
 }

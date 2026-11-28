@@ -2,21 +2,29 @@ import { SearchXIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { shopContent } from "@/lib/config/shop";
-import { getShopProducts } from "@/lib/queries/products";
-import { hasActiveFilters, pageHref, shopHref, type ShopFilters } from "@/lib/shop-params";
+import { getShopProducts, getShopProductsUpTo } from "@/lib/queries/products";
+import { hasActiveFilters, pageHref, shopHref, toSearchParams, type ShopFilters, type ShopView } from "@/lib/shop-params";
 import { ProductCard } from "../product-card";
 import { ProductGrid } from "../product-grid";
+import { PromoCard } from "./app-extras";
+import { AppResults } from "./app-results";
 import { ShopPagination } from "./shop-pagination";
 
 /** Columns on desktop/laptop: the first row loads eagerly, the rest lazily. */
 const FIRST_ROW = 3;
 
 /**
- * Product grid + pagination for the current filters. Streams inside a Suspense
- * boundary keyed on the query string, so every filter change shows the skeleton.
- * A page past the end redirects to the last page (streamed → client-side redirect).
+ * Results for the current filters. Streams inside a Suspense boundary keyed on the
+ * filters, so every filter change shows the skeleton. A page past the end redirects
+ * to the last page (streamed → client-side redirect).
+ *
+ * Two trees from the same cached reads:
+ * - laptop+: Shop.png's framed grid + numbered pagination (page N only), unchanged;
+ * - below laptop: <AppResults> (designs/mobile/Shop.dc.html), pages 1..N + "Load more".
+ * Both use LISTING_GRID_SIZES, so the hidden tree's eager images resolve to the same
+ * URLs as the visible ones (no extra downloads).
  */
-export async function ShopResults({ filters }: { filters: ShopFilters }) {
+export async function ShopResults({ filters, view }: { filters: ShopFilters; view: ShopView }) {
   const { products, total, totalPages } = await getShopProducts(filters);
 
   if (filters.page > 1 && filters.page > totalPages) {
@@ -24,15 +32,31 @@ export async function ShopResults({ filters }: { filters: ShopFilters }) {
   }
   if (total === 0) return <EmptyResults filters={filters} />;
 
+  const range = filters.page > 1 ? await getShopProductsUpTo(filters) : { products, firstPage: 1 };
+
   return (
-    <div className="flex flex-col gap-8 laptop:gap-10">
-      <ProductGrid layout="sidebar" borders="gap" className="laptop:group-data-[sidebar=closed]/shop:grid-cols-4">
-        {products.map((p, i) => (
-          <ProductCard key={p.id} product={p} variant="framed" imageLoading={i < FIRST_ROW ? "eager" : undefined} />
-        ))}
-      </ProductGrid>
-      <ShopPagination filters={filters} totalPages={totalPages} />
-    </div>
+    <>
+      <div className="hidden laptop:flex laptop:flex-col laptop:gap-10">
+        <ProductGrid layout="sidebar" borders="gap" className="laptop:group-data-[sidebar=closed]/shop:grid-cols-4">
+          {products.map((p, i) => (
+            <ProductCard key={p.id} product={p} variant="framed" imageLoading={i < FIRST_ROW ? "eager" : undefined} />
+          ))}
+        </ProductGrid>
+        <ShopPagination filters={filters} totalPages={totalPages} />
+      </div>
+      <div className="laptop:hidden">
+        <AppResults
+          initial={range.products}
+          total={total}
+          page={filters.page}
+          firstPage={range.firstPage}
+          totalPages={totalPages}
+          query={toSearchParams({ ...filters, page: 1 }).toString()}
+          fallbackView={view}
+          promo={<PromoCard />}
+        />
+      </div>
+    </>
   );
 }
 

@@ -42,13 +42,22 @@ export function ProductGrid({
   );
 }
 
-/** Rail below laptop, shared-border 5-column Home grid from laptop. Children: <ProductRailItem>. */
-export function ProductRail({ className, ...props }: React.ComponentProps<typeof Rail>) {
+/**
+ * Rail below laptop, shared-border 5-column Home grid from laptop. Children: <ProductRailItem>.
+ * Home's app cards use `size="app-product"`; `mobile="grid"` (Hot Deals) is a 2 / 3
+ * column grid below laptop instead of a rail.
+ */
+export function ProductRail({ className, size = "product", mobile = "rail", ...props }: React.ComponentProps<typeof Rail>) {
   return (
     <Rail
-      size="product"
+      size={size}
+      mobile={mobile}
       laptop="grid"
-      className={cn("laptop:grid-cols-5 laptop:gap-0 laptop:pt-px laptop:pl-px", className)}
+      className={cn(
+        mobile === "grid" && "grid grid-cols-2 tablet:grid-cols-3",
+        "laptop:grid-cols-5 laptop:gap-0 laptop:pt-px laptop:pl-px",
+        className,
+      )}
       {...props}
     />
   );
@@ -63,6 +72,22 @@ export const RAIL_CARD = "rounded-lg laptop:rounded-none";
 
 /** Spotlight cell (Hot Deals): 2 columns × 2 rows in the laptop+ grid, a wide rail item below. */
 export const SPOTLIGHT_CELL = "w-[88%] tablet:w-[60%] laptop:col-span-2 laptop:row-span-2 laptop:w-auto";
+
+/** App cards (`mobile="app"`): their own rounded corners below laptop, square shared cells above. */
+export const APP_CARD = "laptop:rounded-none";
+/** App spotlight cell: full width above the mobile/tablet grid, 2 × 2 from laptop. */
+export const APP_SPOTLIGHT_CELL = "col-span-full laptop:col-span-2 laptop:row-span-2";
+
+/**
+ * Hot Deals below laptop shows the spotlight + 6 cards (3 rows of 2 / 2 rows of 3).
+ * Merges that cap with the laptop+ full-row classes from fullRowClasses().
+ */
+export function capBelowLaptop(fit: string[], cap: number): string[] {
+  return fit.map((f, i) => {
+    if (i < cap) return f;
+    return f.includes("laptop:hidden") ? "hidden" : cn("hidden laptop:block", f);
+  });
+}
 
 const COLUMNS: Record<Layout, readonly [number, number, number, number]> = {
   home: [2, 3, 5, 5],
@@ -108,7 +133,17 @@ export function fullRowClasses(
   });
 }
 
-export function ProductCardSkeleton({ spotlight = false, className }: { spotlight?: boolean; className?: string }) {
+export function ProductCardSkeleton({
+  spotlight = false,
+  app = false,
+  className,
+}: {
+  spotlight?: boolean;
+  /** Mirrors ProductCard `mobile="app"`: the app card shape below laptop, the same as default above. */
+  app?: boolean;
+  className?: string;
+}) {
+  if (app) return spotlight ? <AppSpotlightSkeleton className={className} /> : <AppCardSkeleton className={className} />;
   return (
     <div aria-hidden className={cn("flex h-full flex-col border border-border bg-card", className)}>
       <div className={spotlight ? "flex-1 px-6 pt-16" : "p-1.25"}>
@@ -136,19 +171,81 @@ export function ProductCardSkeleton({ spotlight = false, className }: { spotligh
   );
 }
 
-/** Skeleton for a <ProductRail> section (same rail/grid geometry as the real thing). */
-export function ProductRailSkeleton({ count, spotlight = false }: { count: number; spotlight?: boolean }) {
-  const fit = fullRowClasses(count, { leadCells: spotlight ? 4 : 0, fromLayer: 2 });
+function AppCardSkeleton({ className }: { className?: string }) {
   return (
-    <ProductRail role="status" aria-label="Loading products" className={cn(spotlight && "items-start laptop:items-stretch")}>
+    <div aria-hidden className={cn("flex h-full flex-col gap-1.5 rounded-2xl border border-border bg-card p-2 laptop:gap-0 laptop:p-0", className)}>
+      <div className="laptop:p-1.25">
+        <Skeleton className="h-29 w-full rounded-xl tablet:h-32 laptop:aspect-[254/240] laptop:h-auto laptop:rounded-md" />
+      </div>
+      <div className="flex flex-col gap-1.5 laptop:flex-row laptop:items-center laptop:gap-2 laptop:px-3 laptop:pb-3">
+        <div className="flex flex-1 flex-col gap-1.5">
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-3 w-1/3 laptop:hidden" />
+          <Skeleton className="h-5 w-1/2" />
+          <Skeleton className="hidden h-3 w-1/3 laptop:block" />
+        </div>
+        <Skeleton className="size-11 self-end rounded-[0.875rem] laptop:size-10 laptop:self-auto laptop:rounded-full" />
+      </div>
+    </div>
+  );
+}
+
+function AppSpotlightSkeleton({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "grid h-full grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 rounded-[1.25rem] border border-border bg-card p-3 laptop:flex laptop:flex-col laptop:items-stretch laptop:gap-0 laptop:p-0",
+        className,
+      )}
+    >
+      <div className="laptop:flex-1 laptop:px-6 laptop:pt-16">
+        <Skeleton className="h-35 w-full rounded-[0.875rem] laptop:aspect-[480/290] laptop:h-auto laptop:rounded-md" />
+      </div>
+      <div className="flex flex-col gap-1.5 laptop:items-center laptop:gap-3 laptop:px-6 laptop:pt-2 laptop:pb-6">
+        <Skeleton className="h-4 w-1/3 laptop:order-2 laptop:h-5" />
+        <Skeleton className="h-5 w-2/3 laptop:order-3 laptop:h-6 laptop:w-1/4" />
+        <Skeleton className="h-3 w-1/2 laptop:order-4 laptop:h-4 laptop:w-1/3" />
+        <Skeleton className="h-6 w-3/4 laptop:order-5 laptop:h-10 laptop:w-2/3" />
+        <Skeleton className="h-11 w-full rounded-xl laptop:order-1 laptop:rounded-full" />
+      </div>
+    </div>
+  );
+}
+
+/** Skeleton for a <ProductRail> section (same rail/grid geometry as the real thing). */
+export function ProductRailSkeleton({
+  count,
+  spotlight = false,
+  app = false,
+  capBelow,
+}: {
+  count: number;
+  spotlight?: boolean;
+  /** Home app cards (`mobile="app"`): app-product rail, or the Hot Deals grid with `spotlight`. */
+  app?: boolean;
+  /** Cards shown below laptop (Hot Deals grid). */
+  capBelow?: number;
+}) {
+  const full = fullRowClasses(count, { leadCells: spotlight ? 4 : 0, fromLayer: 2 });
+  const fit = capBelow === undefined ? full : capBelowLaptop(full, capBelow);
+  const grid = app && spotlight;
+  return (
+    <ProductRail
+      role="status"
+      aria-label="Loading products"
+      size={app ? "app-product" : "product"}
+      mobile={grid ? "grid" : "rail"}
+      className={cn(spotlight && !grid && "items-start laptop:items-stretch")}
+    >
       {spotlight && (
-        <ProductRailItem className={SPOTLIGHT_CELL}>
-          <ProductCardSkeleton spotlight className={RAIL_CARD} />
+        <ProductRailItem className={grid ? APP_SPOTLIGHT_CELL : SPOTLIGHT_CELL}>
+          <ProductCardSkeleton spotlight app={app} className={app ? APP_CARD : RAIL_CARD} />
         </ProductRailItem>
       )}
       {Array.from({ length: count }, (_, i) => (
         <ProductRailItem key={i} className={fit[i]}>
-          <ProductCardSkeleton className={RAIL_CARD} />
+          <ProductCardSkeleton app={app} className={app ? APP_CARD : RAIL_CARD} />
         </ProductRailItem>
       ))}
     </ProductRail>

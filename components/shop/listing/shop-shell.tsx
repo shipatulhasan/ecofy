@@ -8,7 +8,7 @@ import { FILTER_PILL } from "./filter-sheet";
 
 /**
  * Shop page grid (Shop.png). Grid areas:
- *   mobile/tablet:  toolbar / main            (filters live in a Sheet)
+ *   mobile/tablet:  main (the toolbar row is empty: the app header has it; filters in a bottom sheet)
  *   laptop+:        pill toolbar / aside main (312 design-px sidebar, 24 gap)
  *   laptop+ closed: pill toolbar / main main  (the "Filter" pill collapses the sidebar;
  *                   the product grid widens to 4 columns via group-data-[sidebar=closed]/shop)
@@ -23,7 +23,7 @@ export function ShopShell({ sidebar, children }: { sidebar: React.ReactNode; chi
     <div
       data-sidebar={open ? "open" : "closed"}
       className={cn(
-        "group/shop grid grid-cols-[minmax(0,1fr)] gap-4 [grid-template-areas:'toolbar'_'main'] tablet:gap-6",
+        "group/shop grid grid-cols-[minmax(0,1fr)] gap-0 [grid-template-areas:'toolbar'_'main'] laptop:gap-6",
         "laptop:grid-cols-[19.5rem_minmax(0,1fr)] laptop:[grid-template-areas:'pill_toolbar'_'aside_main']",
         "laptop:data-[sidebar=closed]:grid-cols-[auto_minmax(0,1fr)] laptop:data-[sidebar=closed]:[grid-template-areas:'pill_toolbar'_'main_main']",
       )}

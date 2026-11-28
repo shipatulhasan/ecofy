@@ -11,13 +11,17 @@ import { formatMoneyWhole } from "@/lib/money";
 import type { ShopFilterOptions } from "@/lib/queries/products";
 import { DEFAULT_SORT, SHOP_SORTS, ShopParam, type ShopSort } from "@/lib/shop-params";
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
 import { StarRating } from "../star-rating";
+import { useFilterState } from "./filter-state";
 import { toggleValue, useShopParams } from "./use-shop-params";
 
 /**
- * Shop filter controls (client leaves). Each one reads the URL through
- * useShopParams and writes it back with router.replace; no client data fetching.
- * Option lists and counts come from the server (getShopFilterOptions).
+ * Shop filter controls (client leaves), one set for both places they appear:
+ * - laptop+ sidebar: read the URL and write it back with router.replace (live);
+ * - mobile filter sheet: read/write the sheet's draft (<FilterStateProvider>).
+ * `useFilterState()` picks the source. Option lists and counts come from the server
+ * (getShopFilterOptions); no client data fetching.
  */
 
 const row = "flex cursor-pointer items-center gap-2 py-2.5 text-copy text-foreground";
@@ -25,7 +29,7 @@ const count = "text-muted-foreground";
 
 // ── All Categories (single select) ──
 export function CategoryFilter({ categories }: { categories: ShopFilterOptions["categories"] }) {
-  const { params, update } = useShopParams();
+  const { params, update, appearance } = useFilterState();
   const selected = params.get(ShopParam.category) ?? "";
   // Empty categories are hidden unless they're the current one (e.g. a footer link).
   const visible = categories.filter((c) => c.count > 0 || c.slug === selected);
@@ -39,9 +43,16 @@ export function CategoryFilter({ categories }: { categories: ShopFilterOptions["
       {visible.map((c) => (
         <Label key={c.slug} className={cn(row, c.depth === 1 && "ps-6")}>
           <RadioGroupItem value={c.slug} className="size-5" />
-          <span>
-            {c.name} <span className={count}>({c.count})</span>
-          </span>
+          {appearance === "sheet" ? (
+            <>
+              <span className="flex-1">{c.name}</span>
+              <span className="text-caption text-text-subtle">{c.count}</span>
+            </>
+          ) : (
+            <span>
+              {c.name} <span className={count}>({c.count})</span>
+            </span>
+          )}
         </Label>
       ))}
     </RadioGroup>
@@ -52,7 +63,7 @@ export function CategoryFilter({ categories }: { categories: ShopFilterOptions["
 const PRICE_DEBOUNCE_MS = 400;
 
 export function PriceFilter({ bounds }: { bounds: ShopFilterOptions["price"] }) {
-  const { params } = useShopParams();
+  const { params } = useFilterState();
   const min = Number(params.get(ShopParam.min) ?? bounds.min);
   const max = Number(params.get(ShopParam.max) ?? bounds.max);
   // Re-mount when the URL range changes from elsewhere (chip removed, Clear all).
@@ -60,7 +71,8 @@ export function PriceFilter({ bounds }: { bounds: ShopFilterOptions["price"] }) 
 }
 
 function PriceSlider({ bounds, initial }: { bounds: ShopFilterOptions["price"]; initial: [number, number] }) {
-  const { update } = useShopParams();
+  const { update, appearance } = useFilterState();
+  const sheet = appearance === "sheet";
   const [value, setValue] = useState(initial);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -84,9 +96,11 @@ function PriceSlider({ bounds, initial }: { bounds: ShopFilterOptions["price"]; 
         value={value}
         onValueChange={(v) => {
           setValue(v as [number, number]);
+          if (sheet) return; // the sheet's draft takes the value on release (onValueCommit)
           clearTimeout(timer.current);
           timer.current = setTimeout(() => commit(v), PRICE_DEBOUNCE_MS);
         }}
+        onValueCommit={sheet ? commit : undefined}
         aria-label={shopContent.filters.price}
         className={cn(
           "py-2",
@@ -96,19 +110,96 @@ function PriceSlider({ bounds, initial }: { bounds: ShopFilterOptions["price"]; 
           "[&_[data-slot=slider-thumb]]:after:-inset-3.5 laptop:[&_[data-slot=slider-thumb]]:after:-inset-2",
         )}
       />
-      <p className="text-copy text-text-body" aria-live="polite">
-        {shopContent.filters.priceLabel}{" "}
-        <span className="font-medium text-foreground">
-          {formatMoneyWhole(value[0] * 100)} — {formatMoneyWhole(value[1] * 100)}
-        </span>
-      </p>
+      {sheet ? (
+        <PriceInputs
+          bounds={bounds}
+          value={value}
+          onCommit={(next) => {
+            setValue(next);
+            commit(next);
+          }}
+        />
+      ) : (
+        <p className="text-copy text-text-body" aria-live="polite">
+          {shopContent.filters.priceLabel}{" "}
+          <span className="font-medium text-foreground">
+            {formatMoneyWhole(value[0] * 100)} — {formatMoneyWhole(value[1] * 100)}
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Filter sheet: Min / Max number fields under the slider, two-way synced. Typing
+ * keeps the text as is; it's clamped to the bounds (and to each other) on blur / Enter.
+ */
+function PriceInputs({
+  bounds,
+  value,
+  onCommit,
+}: {
+  bounds: ShopFilterOptions["price"];
+  value: [number, number];
+  onCommit: (next: [number, number]) => void;
+}) {
+  const t = shopContent.app;
+  return (
+    <div className="flex items-end gap-2.5">
+      <PriceField label={t.min} value={value[0]} onCommit={(lo) => onCommit([clamp(lo, bounds.min, value[1] - 1), value[1]])} />
+      <span aria-hidden className="pb-3 text-text-subtle">
+        —
+      </span>
+      <PriceField label={t.max} value={value[1]} onCommit={(hi) => onCommit([value[0], clamp(hi, value[0] + 1, bounds.max)])} />
+    </div>
+  );
+}
+
+const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi);
+
+function PriceField({ label, value, onCommit }: { label: string; value: number; onCommit: (n: number) => void }) {
+  const id = useId();
+  const [text, setText] = useState(String(value));
+  // Follow the slider while the field isn't being edited.
+  const [shown, setShown] = useState(value);
+  if (shown !== value) {
+    setShown(value);
+    setText(String(value));
+  }
+  function commit() {
+    const n = Number(text.replace(/[^\d]/g, ""));
+    if (text.trim() === "" || !Number.isFinite(n)) setText(String(value));
+    else onCommit(n);
+  }
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <label htmlFor={id} className="text-caption text-text-subtle">
+        {label}
+      </label>
+      <Input
+        id={id}
+        inputMode="numeric"
+        enterKeyHint="done"
+        autoComplete="off"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+          }
+        }}
+        className="h-11 rounded-xl px-3 text-copy"
+      />
     </div>
   );
 }
 
 // ── Rating (checkbox look, single minimum: "4.0 & up") ──
 export function RatingFilter() {
-  const { params, update } = useShopParams();
+  const { params, update } = useFilterState();
   const selected = Number(params.get(ShopParam.rating) ?? 0);
   return (
     <ul className="flex flex-col">
@@ -133,7 +224,7 @@ export function RatingFilter() {
 
 // ── Popular Tag (multi-select chips) ──
 export function TagFilter({ tags }: { tags: ShopFilterOptions["tags"] }) {
-  const { params, update } = useShopParams();
+  const { params, update } = useFilterState();
   const selected = params.getAll(ShopParam.tag);
   return (
     <ul className="flex flex-wrap gap-2">
@@ -163,7 +254,7 @@ export function TagFilter({ tags }: { tags: ShopFilterOptions["tags"] }) {
 
 // ── Brands (multi-select) ──
 export function BrandFilter({ brands }: { brands: ShopFilterOptions["brands"] }) {
-  const { params, update } = useShopParams();
+  const { params, update } = useFilterState();
   const selected = params.getAll(ShopParam.brand);
   return (
     <ul className="flex flex-col">
@@ -187,7 +278,7 @@ export function BrandFilter({ brands }: { brands: ShopFilterOptions["brands"] })
 
 // ── Availability ──
 export function StockFilter() {
-  const { params, update } = useShopParams();
+  const { params, update } = useFilterState();
   const on = params.get(ShopParam.stock) === "in";
   return (
     <Label className={row}>

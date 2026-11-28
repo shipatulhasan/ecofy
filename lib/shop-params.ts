@@ -8,6 +8,13 @@
 
 export const SHOP_PATH = "/shop";
 export const SHOP_PAGE_SIZE = 15; // Shop.png: 3 columns × 5 rows
+/** Mobile "Load more": at most this many pages are rebuilt on the server for `?page=N`. */
+export const SHOP_MAX_CUMULATIVE_PAGES = 10;
+
+/** Mobile listing view (`?view=list`, else the `shop_view` cookie, else grid). Not a filter. */
+export const SHOP_VIEWS = ["grid", "list"] as const;
+export type ShopView = (typeof SHOP_VIEWS)[number];
+export const isShopView = (v: unknown): v is ShopView => v === "grid" || v === "list";
 
 export const SHOP_SORTS = ["latest", "popular", "rating", "price-asc", "price-desc", "name"] as const;
 export type ShopSort = (typeof SHOP_SORTS)[number];
@@ -39,6 +46,7 @@ export const ShopParam = {
   stock: "stock",
   sort: "sort",
   page: "page",
+  view: "view",
 } as const;
 
 /** Canonical query string for a filter set: stable key order, defaults omitted. */
@@ -95,4 +103,46 @@ export function pageWindow(current: number, total: number, siblings = 1): (numbe
     return [1, "ellipsis", ...Array.from({ length: total - start + 1 }, (_, i) => start + i)];
   }
   return [1, "ellipsis", ...Array.from({ length: right - left + 1 }, (_, i) => left + i), "ellipsis", total];
+}
+
+export type ActiveFilterChip = { key: string; label: string; href: string };
+
+/**
+ * The removable chips for the active filters, in display order. Each href is the
+ * current URL without that one filter (page reset). Shared by the chip rows and the
+ * mobile Filter button's count badge.
+ */
+export function activeFilterChips(
+  filters: ShopFilters,
+  { categoryName, inStockLabel, formatWhole }: { categoryName?: string; inStockLabel: string; formatWhole: (cents: number) => string },
+): ActiveFilterChip[] {
+  if (!hasActiveFilters(filters)) return [];
+  const base: ShopFilters = { ...filters, page: 1 };
+  const chips: ActiveFilterChip[] = [];
+
+  if (filters.category) chips.push({ key: "category", label: categoryName ?? filters.category, href: shopHref({ ...base, category: undefined }) });
+  if (filters.q) chips.push({ key: "q", label: `“${filters.q}”`, href: shopHref({ ...base, q: undefined }) });
+  if (filters.min != null || filters.max != null) {
+    const lo = filters.min != null ? formatWhole(filters.min * 100) : "";
+    const hi = filters.max != null ? formatWhole(filters.max * 100) : "";
+    const label = lo && hi ? `${lo} — ${hi}` : lo ? `From ${lo}` : `Up to ${hi}`;
+    chips.push({ key: "price", label, href: shopHref({ ...base, min: undefined, max: undefined }) });
+  }
+  if (filters.rating) chips.push({ key: "rating", label: filters.rating === 5 ? "5.0 stars" : `${filters.rating}.0 & up`, href: shopHref({ ...base, rating: undefined }) });
+  for (const tag of filters.tags) chips.push({ key: `tag:${tag}`, label: tag, href: shopHref({ ...base, tags: filters.tags.filter((t) => t !== tag) }) });
+  for (const brand of filters.brands) chips.push({ key: `brand:${brand}`, label: brand, href: shopHref({ ...base, brands: filters.brands.filter((b) => b !== brand) }) });
+  if (filters.inStock) chips.push({ key: "stock", label: inStockLabel, href: shopHref({ ...base, inStock: false }) });
+  return chips;
+}
+
+/** Number of active filters (chips) in a raw query string: the filter sheet's draft. */
+export function countActiveFilters(params: URLSearchParams): number {
+  let n = 0;
+  if (params.get(ShopParam.category)) n++;
+  if (params.get(ShopParam.q)) n++;
+  if (params.get(ShopParam.min) || params.get(ShopParam.max)) n++;
+  if (params.get(ShopParam.rating)) n++;
+  n += new Set(params.getAll(ShopParam.tag)).size + new Set(params.getAll(ShopParam.brand)).size;
+  if (params.get(ShopParam.stock) === "in") n++;
+  return n;
 }

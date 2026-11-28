@@ -3,31 +3,66 @@ import Link from "next/link";
 import { Rail, RailItem } from "@/components/shared/rail";
 import { shopContent } from "@/lib/config/shop";
 import { formatMoneyWhole } from "@/lib/money";
-import { hasActiveFilters, shopHref, type ShopFilters } from "@/lib/shop-params";
+import { activeFilterChips, shopHref, type ShopFilters } from "@/lib/shop-params";
 import { cn } from "@/lib/utils";
 
 /**
  * Removable chips for the active filters + "Clear all". Plain links to the URL
  * without that filter (no client JS); replace + scroll={false} like the controls.
- * A scrolling rail below laptop, wrapping chips from laptop up.
+ *
+ * - "default" (laptop+, Shop.png extension): "Active filters:" label, wrapping chips.
+ * - "app" (below laptop, designs/mobile/Shop.dc.html): a scrolling rail of soft green
+ *   32px chips, no label; "Clear all" only when more than one filter is active.
  */
-export function ActiveFilters({ filters, categoryName }: { filters: ShopFilters; categoryName?: string }) {
-  if (!hasActiveFilters(filters)) return null;
-  const base: ShopFilters = { ...filters, page: 1 };
-  const chips: { key: string; label: string; href: string }[] = [];
+export function ActiveFilters({
+  filters,
+  categoryName,
+  appearance = "default",
+}: {
+  filters: ShopFilters;
+  categoryName?: string;
+  appearance?: "default" | "app";
+}) {
+  const chips = activeFilterChips(filters, {
+    categoryName,
+    inStockLabel: shopContent.filters.inStock,
+    formatWhole: (cents) => formatMoneyWhole(cents),
+  });
+  if (chips.length === 0) return null;
 
-  if (filters.category) chips.push({ key: "category", label: categoryName ?? filters.category, href: shopHref({ ...base, category: undefined }) });
-  if (filters.q) chips.push({ key: "q", label: `“${filters.q}”`, href: shopHref({ ...base, q: undefined }) });
-  if (filters.min != null || filters.max != null) {
-    const lo = filters.min != null ? formatMoneyWhole(filters.min * 100) : "";
-    const hi = filters.max != null ? formatMoneyWhole(filters.max * 100) : "";
-    const label = lo && hi ? `${lo} — ${hi}` : lo ? `From ${lo}` : `Up to ${hi}`;
-    chips.push({ key: "price", label, href: shopHref({ ...base, min: undefined, max: undefined }) });
+  if (appearance === "app") {
+    return (
+      <Rail size="chip" aria-label={shopContent.filters.active} className="items-center gap-2 py-3 tablet:gap-2">
+        {chips.map((c) => (
+          <RailItem key={c.key}>
+            <Link
+              href={c.href}
+              replace
+              scroll={false}
+              aria-label={`Remove filter: ${c.label}`}
+              // 32px chip, 44px hit area (::after).
+              className="press relative inline-flex h-8 items-center gap-1 rounded-full bg-primary-soft pr-2 pl-3 text-caption font-medium whitespace-nowrap text-brand-dark after:absolute after:inset-x-0 after:-inset-y-1.5"
+            >
+              {c.label}
+              <XIcon aria-hidden className="size-3.5 stroke-[2.4]" />
+            </Link>
+          </RailItem>
+        ))}
+        {chips.length > 1 && (
+          <RailItem>
+            <Link
+              href={shopHref({ sort: filters.sort })}
+              replace
+              scroll={false}
+              className="press tap-target inline-flex items-center px-2 text-caption font-semibold whitespace-nowrap text-primary-strong underline underline-offset-2"
+            >
+              {shopContent.filters.clearAll}
+            </Link>
+          </RailItem>
+        )}
+      </Rail>
+    );
   }
-  if (filters.rating) chips.push({ key: "rating", label: filters.rating === 5 ? "5.0 stars" : `${filters.rating}.0 & up`, href: shopHref({ ...base, rating: undefined }) });
-  for (const tag of filters.tags) chips.push({ key: `tag:${tag}`, label: tag, href: shopHref({ ...base, tags: filters.tags.filter((t) => t !== tag) }) });
-  for (const brand of filters.brands) chips.push({ key: `brand:${brand}`, label: brand, href: shopHref({ ...base, brands: filters.brands.filter((b) => b !== brand) }) });
-  if (filters.inStock) chips.push({ key: "stock", label: shopContent.filters.inStock, href: shopHref({ ...base, inStock: false }) });
 
   return (
     <div className="flex flex-col gap-2 laptop:flex-row laptop:items-center laptop:gap-3">

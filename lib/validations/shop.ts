@@ -66,3 +66,13 @@ export function parseShopParams(raw: RawParams): { filters: ShopFilters; pageInv
     pageInvalid: !pageOk,
   };
 }
+
+/** URLSearchParams → the record shape Next passes as `searchParams` (route handlers). */
+export function searchParamsRecord(sp: URLSearchParams): RawParams {
+  const out: RawParams = {};
+  for (const key of new Set(sp.keys())) {
+    const all = sp.getAll(key);
+    out[key] = all.length > 1 ? all : all[0];
+  }
+  return out;
+}

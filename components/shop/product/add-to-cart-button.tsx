@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, HandbagIcon } from "lucide-react";
+import { CheckIcon, HandbagIcon, PlusIcon } from "lucide-react";
 import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 import { toast } from "sonner";
 import { cartCopy } from "@/lib/config/cart";
@@ -22,6 +22,12 @@ type Props = {
   onAdded?: () => void;
   /** icon: round bag button on cards. full: pill "Add to Cart" (spotlight card, Quick View, PDP). */
   appearance?: "icon" | "full";
+  /**
+   * Below laptop, the app look (designs/mobile/HomeFeed.dc.html): icon = a 44px
+   * rounded square in `primary-strong` with a plus; full = a 44px rounded-rect
+   * `primary-strong` button. Laptop+ is unchanged.
+   */
+  app?: boolean;
   className?: string;
 };
 
@@ -43,6 +49,7 @@ export function AddToCartButton({
   openCart = true,
   onAdded,
   appearance = "icon",
+  app = false,
   className,
 }: Props) {
   const cart = useCart();
@@ -98,6 +105,7 @@ export function AddToCartButton({
         aria-label={label}
         className={cn(
           "press relative z-10 inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-copy font-semibold text-primary-foreground hover:bg-brand-dark disabled:opacity-50 disabled:hover:bg-primary",
+          app && "rounded-xl bg-primary-strong text-primary-strong-foreground laptop:rounded-full laptop:bg-primary laptop:text-primary-foreground",
           className,
         )}
       >
@@ -112,6 +120,37 @@ export function AddToCartButton({
         <span aria-live="polite" className="sr-only">
           {added ? `${name} added to cart` : ""}
         </span>
+      </button>
+    );
+  }
+
+  if (app) {
+    return (
+      <button
+        type="button"
+        onClick={add}
+        disabled={disabled}
+        aria-label={label}
+        title={label}
+        className={cn(
+          // Out of stock below laptop: a solid grey square (not a faded green one).
+          "press relative z-10 grid size-11 shrink-0 place-items-center rounded-[0.875rem] bg-primary-strong text-primary-strong-foreground tap-target disabled:bg-muted-foreground/45 disabled:opacity-100",
+          "laptop:size-10 laptop:rounded-full laptop:disabled:bg-muted-strong laptop:disabled:opacity-50",
+          // Laptop+: exactly the round bag below (muted, green on card hover / when added).
+          done
+            ? "laptop:bg-primary laptop:text-primary-foreground"
+            : "laptop:bg-muted-strong laptop:text-foreground laptop:group-hover/card:bg-primary laptop:group-hover/card:text-primary-foreground laptop:hover:bg-primary laptop:hover:text-primary-foreground",
+          className,
+        )}
+      >
+        {done ? (
+          <CheckIcon key="check" aria-hidden className="size-5 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200" />
+        ) : (
+          <>
+            <PlusIcon key="plus" aria-hidden className="size-5 stroke-[2.4] laptop:hidden" />
+            <HandbagIcon key="bag" aria-hidden className="hidden size-5 laptop:block" />
+          </>
+        )}
       </button>
     );
   }

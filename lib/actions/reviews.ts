@@ -50,6 +50,7 @@ export async function submitReview(input: unknown): Promise<ActionResult<ReviewD
 
     // Read-your-own-writes: the review list, the PDP's "N Review" / stars, and cards.
     updateTag(CacheTags.reviews(productId));
+    updateTag(CacheTags.homeReviews);
     updateTag(CacheTags.product(product.slug));
     updateTag(CacheTags.productsInCategory(product.category.slug));
     updateTag(CacheTags.products);

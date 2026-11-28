@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeftIcon, HeartIcon } from "lucide-react";
+import { ChevronLeftIcon, HeartIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -116,7 +116,10 @@ export function CartCountBadge({ className }: { className?: string }) {
   return ready ? <CountBubble count={cart.totals.count} className={className} /> : null;
 }
 
-/** Header heart: wishlist count (optimistic, guests included). */
+/**
+ * Header heart: wishlist count (optimistic, guests included). Below laptop it's the
+ * app header's 44px round button (designs/mobile/Main.dc.html).
+ */
 export function WishlistLink() {
   const { ready, wishlist } = useShopState();
   const count = ready ? wishlist.size : 0;
@@ -124,10 +127,10 @@ export function WishlistLink() {
     <Link
       href="/wishlist"
       aria-label={count > 0 ? `Wishlist, ${count} items` : "Wishlist"}
-      className="tap-target hidden place-items-center text-foreground hover:text-primary laptop:grid"
+      className="press grid size-11 shrink-0 place-items-center rounded-full bg-muted-strong text-foreground hover:text-primary laptop:tap-target laptop:size-auto laptop:rounded-none laptop:bg-transparent"
     >
       <span className="relative">
-        <HeartIcon aria-hidden className="size-8 stroke-[1.5]" />
+        <HeartIcon aria-hidden className="size-5 stroke-[1.8] laptop:size-8 laptop:stroke-[1.5]" />
         <CountBubble count={count} />
       </span>
     </Link>
@@ -167,5 +170,63 @@ function ActiveBackButton() {
     >
       <ChevronLeftIcon aria-hidden className="size-6 stroke-[1.5]" />
     </Link>
+  );
+}
+
+/**
+ * Screens without the header's search row: search itself, the shop listing (its own
+ * search + filter toolbar), cart / checkout and the auth / account flows.
+ */
+const SEARCH_ROW_HIDDEN_ON = [
+  "/search",
+  "/shop",
+  "/cart",
+  "/checkout",
+  "/account",
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/reset-password",
+] as const;
+
+/**
+ * Below laptop, the app header's second row (designs/mobile/Main.dc.html): a search
+ * field that opens the Search screen focused (it's a link, so no keyboard pops up
+ * on Home) and the filter button, which opens the Shop listing with its filter sheet.
+ * `data-slot="header-search"` sizes `--app-header-h` (app/globals.css).
+ */
+export function HeaderSearch() {
+  return (
+    <Suspense fallback={<HeaderSearchRow />}>
+      <RoutedHeaderSearch />
+    </Suspense>
+  );
+}
+
+function RoutedHeaderSearch() {
+  const pathname = usePathname();
+  if (SEARCH_ROW_HIDDEN_ON.some((p) => isActive(pathname, p))) return null;
+  return <HeaderSearchRow />;
+}
+
+function HeaderSearchRow() {
+  return (
+    <div data-slot="header-search" className="-mt-0.5 mb-3 flex gap-2 px-safe-gutter laptop:hidden">
+      <Link
+        href="/search?focus=1"
+        aria-label="Search products"
+        className="press flex h-11.5 min-w-0 flex-1 items-center gap-2 rounded-[0.875rem] bg-muted-strong px-3.5 text-copy text-text-subtle"
+      >
+        <SearchIcon aria-hidden className="size-4.5 shrink-0 stroke-2" />
+        <span className="truncate">Search vegetables, fruit, meat…</span>
+      </Link>
+      <Link
+        href="/shop?filters=open"
+        aria-label="Filters"
+        className="press grid size-11.5 shrink-0 place-items-center rounded-[0.875rem] bg-primary-strong text-primary-strong-foreground"
+      >
+        <SlidersHorizontalIcon aria-hidden className="size-5 stroke-2" />
+      </Link>
+    </div>
   );
 }

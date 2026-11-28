@@ -80,3 +80,34 @@ export function toReviewData(r: {
     createdAt: r.createdAt.toISOString(),
   };
 }
+
+/** Home "Client Testimonials" card data (public: reviewer name + avatar only). */
+export type HomeTestimonial = { id: string; quote: string; name: string; rating: number; image: string | null };
+
+/**
+ * Home "Client Testimonials": the newest 4–5★ reviews with something to say
+ * (40+ characters), one per reviewer. Cached, tag `home-reviews` (submitReview()
+ * expires it). Callers top up from config samples when there are fewer than 3.
+ */
+export async function getHomeTestimonials(limit = 6): Promise<HomeTestimonial[]> {
+  "use cache";
+  cacheTag(CacheTags.homeReviews);
+  cacheLife("hours");
+
+  const rows = await prisma.review.findMany({
+    where: { rating: { gte: 4 }, user: { deactivatedAt: null } },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 60,
+    select: { id: true, rating: true, body: true, userId: true, user: { select: { name: true, image: true } } },
+  });
+  const seen = new Set<string>();
+  const out: HomeTestimonial[] = [];
+  for (const r of rows) {
+    const quote = r.body.trim();
+    if (quote.length < 40 || seen.has(r.userId)) continue;
+    seen.add(r.userId);
+    out.push({ id: r.id, quote, name: r.user.name, rating: r.rating, image: r.user.image });
+    if (out.length === limit) break;
+  }
+  return out;
+}

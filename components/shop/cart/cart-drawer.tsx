@@ -18,8 +18,9 @@ import { MiniCartFooter, MiniCartItems } from "./mini-cart";
  *
  * - Laptop+: bag, count and "Shopping cart: $57.00" open a right shadcn Sheet,
  *   456 design-px wide with 40 padding, as in the PNG.
- * - Below laptop: the bag icon opens a bottom sheet (vaul, drag to close). The
- *   tab bar's Cart tab still goes straight to /cart.
+ * - Below laptop: a bottom sheet (vaul, drag to close), opened from code after an
+ *   add where the mini-cart bar isn't showing. The header has no cart button there
+ *   (designs/mobile/Main.dc.html): the tab bar's Cart tab and the mini-cart bar go to /cart.
  *
  * Both are controlled by the cart store, so add-to-cart can open the mini cart
  * (`openDrawer`, which picks the sheet whose trigger CSS is showing). Closes on
@@ -105,7 +106,10 @@ export function CartDrawer() {
             ref={bottomRef}
             type="button"
             aria-label={label}
-            className="tap-target press grid place-items-center laptop:hidden"
+            // Below laptop the cart lives in the tab bar and the mini-cart bar; this
+            // trigger stays (hidden) so add-to-cart can still open the sheet where the
+            // bar isn't shown (cart-provider.tsx openDrawer).
+            className="hidden"
           >
             <span className="relative">
               <HandbagIcon aria-hidden className="size-7 stroke-[1.5] text-foreground" />

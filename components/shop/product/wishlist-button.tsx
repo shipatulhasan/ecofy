@@ -15,6 +15,8 @@ import { useShopState } from "../shop-state";
  *
  * - card: 40px outlined circle (product cards).
  * - soft: 52px green-tinted circle (Quick View / PDP purchase row).
+ * - app-card: below laptop, a 44px hit area around a 30px white circle with a soft
+ *   shadow (designs/mobile/HomeFeed.dc.html); laptop+ is exactly `card`.
  */
 export function WishlistButton({
   productId,
@@ -24,7 +26,7 @@ export function WishlistButton({
 }: {
   productId: string;
   name: string;
-  appearance?: "card" | "soft";
+  appearance?: "card" | "soft" | "app-card";
   className?: string;
 }) {
   const { wishlist, setWishlisted } = useShopState();
@@ -56,10 +58,18 @@ export function WishlistButton({
         appearance === "card" &&
           "size-10 border border-muted bg-background text-foreground hover:bg-primary hover:text-primary-foreground",
         appearance === "soft" && "size-13 bg-secondary text-primary hover:bg-primary hover:text-primary-foreground",
+        appearance === "app-card" &&
+          "size-11 text-foreground laptop:size-10 laptop:border laptop:border-muted laptop:bg-background laptop:hover:bg-primary laptop:hover:text-primary-foreground",
         className,
       )}
     >
-      <HeartIcon aria-hidden className={cn("size-5", optimisticSaved && "fill-sale text-sale")} />
+      {appearance === "app-card" ? (
+        <span className="grid size-7.5 place-items-center rounded-full bg-background shadow-sm laptop:contents">
+          <HeartIcon aria-hidden className={cn("size-4 stroke-2 laptop:size-5", optimisticSaved && "fill-sale text-sale")} />
+        </span>
+      ) : (
+        <HeartIcon aria-hidden className={cn("size-5", optimisticSaved && "fill-sale text-sale")} />
+      )}
     </button>
   );
 }

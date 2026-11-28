@@ -7,12 +7,13 @@ import type { Partner } from "@/lib/config/home";
  * on hover (two pre-tinted crops, cross-faded). The track holds the list twice and
  * slides -50%, so the loop is seamless; hovering the strip pauses it.
  * Reduced motion: no animation, no duplicate, logos wrap as a static row.
+ * Laptop+ only: below laptop a static row sits inside the testimonials band.
  */
 export function PartnerLogos({ partners }: { partners: readonly Partner[] }) {
   return (
     <section
       aria-label="Our partners"
-      className="group/marquee fade-edges-x overflow-hidden py-6 laptop:py-15 motion-reduce:[mask-image:none]"
+      className="group/marquee fade-edges-x hidden overflow-hidden py-6 laptop:block laptop:py-15 motion-reduce:[mask-image:none]"
     >
       <div className="flex w-max motion-safe:animate-marquee motion-safe:group-hover/marquee:paused motion-reduce:w-full">
         <LogoList partners={partners} />

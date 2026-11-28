@@ -271,9 +271,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // Which sheet to open is decided by which header trigger CSS is showing (the
   // side-sheet trigger is `hidden laptop:flex`). This reads the DOM's visibility,
   // not the viewport width: CSS stays the only place the breakpoint lives.
+  // Below laptop the mini-cart bar (components/shop/mobile/mini-cart-bar.tsx) is the
+  // feedback after an add: when it's showing, no sheet opens. Where it's hidden
+  // (/cart, PDP with its sticky action bar) the bottom sheet opens as before.
   const openDrawer = useCallback(() => {
-    const side = triggers.current.side;
-    setDrawer(side?.checkVisibility() ? "side" : "bottom");
+    if (triggers.current.side?.checkVisibility()) return setDrawer("side");
+    if (document.querySelector('[data-slot="mini-cart-bar"]')?.checkVisibility()) return;
+    setDrawer("bottom");
   }, []);
 
   // Don't leave a debounced change unsent when the page goes away.

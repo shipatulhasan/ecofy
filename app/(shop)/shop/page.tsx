@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { Container } from "@/components/shared/container";
 import { PageTransition } from "@/components/shared/page-transition";
+import { ShopAppHeader } from "@/components/shop/listing/app-header";
 import { FilterPanel } from "@/components/shop/listing/filter-panel";
 import { ShopAside } from "@/components/shop/listing/shop-aside";
 import { ShopMain } from "@/components/shop/listing/shop-main";
@@ -22,6 +23,11 @@ import { parseShopParams } from "@/lib/validations/shop";
  * Static shell: breadcrumb band, layout, sidebar skeleton. The filter options and
  * the results stream in; filtering, sorting and paging run in Postgres
  * (lib/queries/products.ts).
+ *
+ * Below laptop it's the app screen from designs/mobile/Shop.dc.html: <ShopAppHeader>
+ * (back, title, category chips, Filter / Sort / view toolbar) replaces the site header
+ * and the breadcrumb band, results load more instead of paging, and there's no
+ * newsletter or footer (`data-app-screen`). Laptop+ is Shop.png, unchanged.
  */
 
 type Props = PageProps<"/shop">;
@@ -59,11 +65,15 @@ const shopCrumbs: Crumb[] = [
 export default function ShopPage({ searchParams }: Props) {
   return (
     <PageTransition>
-      <Suspense fallback={<PageHero crumbs={shopCrumbs} />}>
-        <ShopHero searchParams={searchParams} />
-      </Suspense>
-      <Container className="pt-4 pb-section tablet:pt-6 laptop:pt-8 laptop:pb-20">
-        <h1 className="sr-only">{shopContent.title}</h1>
+      <ShopAppHeader searchParams={searchParams} />
+      <div data-app-screen="shop" className="hidden laptop:block">
+        <Suspense fallback={<PageHero crumbs={shopCrumbs} />}>
+          <ShopHero searchParams={searchParams} />
+        </Suspense>
+      </div>
+      <Container className="pt-0 pb-6 laptop:pt-8 laptop:pb-20">
+        {/* Laptop+ heading (below laptop the app header has the visible h1). */}
+        <h1 className="sr-only hidden laptop:block">{shopContent.title}</h1>
         <ShopShell
           sidebar={
             <>

@@ -9,10 +9,13 @@ import { CategoryTile } from "../category-tile";
 import { SectionHeading } from "../section-heading";
 
 /**
- * Popular Categories: a rail below laptop (28% / 20% tiles, so the next one peeks),
- * then a 6-column grid on laptop and desktop (desktop 6 × 200, gap 24).
+ * Popular Categories: a 4-column grid on mobile (2 rows = 8 tiles) and 6 columns on
+ * tablet (2 rows = 12), as in the app design (designs/mobile/HomeFeed.dc.html); a
+ * 6-column grid on laptop and desktop (desktop 6 × 200, gap 24).
  */
-const GRID = "laptop:grid-cols-6 laptop:gap-6";
+const GRID = "grid grid-cols-4 gap-x-2 gap-y-3.5 tablet:grid-cols-6 tablet:gap-x-3 tablet:gap-y-4 laptop:grid-cols-6 laptop:gap-6";
+/** Tiles past the 8th wait for tablet (two full rows per layer). */
+const fromTablet = (i: number) => (i >= 8 ? "hidden tablet:block" : undefined);
 
 export function PopularCategories({ section }: { section: Section }) {
   return (
@@ -32,9 +35,9 @@ async function CategoryGrid() {
     return <p className="text-copy text-muted-foreground">No categories yet.</p>;
   }
   return (
-    <Rail size="category" laptop="grid" className={cn(GRID, "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500")}>
-      {categories.map((c) => (
-        <RailItem key={c.id}>
+    <Rail mobile="grid" laptop="grid" className={cn(GRID, "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500")}>
+      {categories.map((c, i) => (
+        <RailItem key={c.id} className={fromTablet(i)}>
           <CategoryTile category={c} />
         </RailItem>
       ))}
@@ -44,11 +47,17 @@ async function CategoryGrid() {
 
 function CategoriesSkeleton() {
   return (
-    <Rail size="category" laptop="grid" className={GRID} role="status" aria-label="Loading categories">
+    <Rail mobile="grid" laptop="grid" className={GRID} role="status" aria-label="Loading categories">
       {Array.from({ length: 12 }, (_, i) => (
-        <RailItem key={i} className="flex flex-col items-center gap-4 rounded-md border border-border px-2 pt-3 pb-6">
-          <Skeleton className="aspect-[176/130] w-full" />
-          <Skeleton className="h-5 w-2/3" />
+        <RailItem
+          key={i}
+          className={cn(
+            "flex flex-col items-center gap-1.5 laptop:gap-4 laptop:rounded-md laptop:border laptop:border-border laptop:px-2 laptop:pt-3 laptop:pb-6",
+            i >= 8 && "hidden tablet:flex",
+          )}
+        >
+          <Skeleton className="size-18 rounded-[1.25rem] tablet:size-20 laptop:aspect-[176/130] laptop:h-auto laptop:w-full laptop:rounded-md" />
+          <Skeleton className="h-3 w-2/3 laptop:h-5" />
         </RailItem>
       ))}
     </Rail>

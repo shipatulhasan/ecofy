@@ -18,12 +18,16 @@ import { homeContent as home } from "@/lib/config/home";
  * Static marketing copy comes from lib/config/home.ts; catalog sections stream
  * from cached queries behind skeletons.
  *
- * Below laptop the card/tile sections are scroll-snap rails (components/shared/rail.tsx).
+ * Below laptop it's the app feed (designs/mobile/HomeFeed.dc.html, same order and
+ * data): hero rail + dots, feature chips, a 4 / 6 column category grid, app product
+ * rails, deal cards, the Hot Deals highlight card over a 2 / 3 column grid, and
+ * rails for news and testimonials (partner logos inside that band). Per-section
+ * decisions: designs/DESIGN.md → "Per-screen layer decisions".
  */
 export default function HomePage() {
   return (
     <PageTransition>
-    <div className="flex flex-col gap-section py-section">
+    <div className="flex flex-col gap-section pt-4 pb-section laptop:pt-section">
       <Container className="flex flex-col gap-section">
         <HeroBanners main={home.hero.main} side={home.hero.side} />
         <FeatureStrip features={home.features} />
@@ -44,11 +48,16 @@ export default function HomePage() {
         <LatestNews section={home.sections.latestNews} posts={home.news} />
       </Container>
 
-      <Testimonials section={home.sections.testimonials} testimonials={home.testimonials} />
+      <Testimonials section={home.sections.testimonials} samples={home.testimonials} partners={home.partners} />
 
       <Container className="flex flex-col gap-section">
         <PartnerLogos partners={home.partners} />
-        <InstagramFeed section={home.sections.instagram} href={home.instagram.href} images={home.instagram.images} />
+        <InstagramFeed
+          section={home.sections.instagram}
+          href={home.instagram.href}
+          handle={home.instagram.handle}
+          images={home.instagram.images}
+        />
       </Container>
     </div>
     </PageTransition>

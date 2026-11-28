@@ -7,12 +7,16 @@ import { cn } from "@/lib/utils";
  * Live "DAYS : HOURS : MINS : SECS" countdown.
  * `endsAt` (ISO) or `mode="end-of-month"` (viewer's local month end).
  * Server render and first paint show "--" so hydration never mismatches.
+ *
+ * `app`: below laptop, the compact "01d 23h 34m 57s" chips of the mobile Hot Deals
+ * card (designs/mobile/HomeFeed.dc.html); laptop+ shows the regular timer.
  */
 type Props = {
   endsAt?: string | null;
   mode?: "end-of-month";
   tone?: "default" | "inverse";
   size?: "sm" | "md";
+  app?: boolean;
   className?: string;
 };
 
@@ -32,7 +36,7 @@ function target(nowSec: number, endsAt: Props["endsAt"], mode: Props["mode"]): n
   return endsAt ? Math.floor(Date.parse(endsAt) / 1000) : null;
 }
 
-export function CountdownTimer({ endsAt, mode, tone = "default", size = "md", className }: Props) {
+export function CountdownTimer({ endsAt, mode, tone = "default", size = "md", app = false, className }: Props) {
   const now = useSyncExternalStore(subscribe, nowSeconds, serverNow);
   const end = now === null ? null : target(now, endsAt, mode);
   const left = now === null || end === null ? null : Math.max(0, end - now);
@@ -43,10 +47,30 @@ export function CountdownTimer({ endsAt, mode, tone = "default", size = "md", cl
     ["Secs", left === null ? null : left % 60],
   ];
 
+  const label = left === null ? "Offer countdown" : `Offer ends in ${parts.map(([l, v]) => `${v} ${l}`).join(", ")}`;
+
+  if (app) {
+    return (
+      <div role="timer" aria-label={label} className={className}>
+        <div aria-hidden className="flex gap-1 laptop:hidden">
+          {parts.map(([unit, value]) => (
+            <b key={unit} className="rounded-md bg-muted-strong px-1.5 py-0.75 text-caption leading-none font-semibold tabular-nums">
+              {value === null ? "--" : String(value).padStart(2, "0")}
+              {unit[0]!.toLowerCase()}
+            </b>
+          ))}
+        </div>
+        <div aria-hidden className="hidden laptop:block">
+          <CountdownTimer endsAt={endsAt} mode={mode} tone={tone} size={size} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       role="timer"
-      aria-label={left === null ? "Offer countdown" : `Offer ends in ${parts.map(([l, v]) => `${v} ${l}`).join(", ")}`}
+      aria-label={label}
       className={cn("flex items-start justify-center", size === "md" ? "gap-3" : "gap-2", className)}
     >
       {parts.map(([label, value], i) => (

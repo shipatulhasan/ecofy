@@ -5,7 +5,9 @@
  * Banner images are the text-free crops ("*-bg", scripts/crop-assets.ts) — the
  * copy below is rendered live on top of them.
  *
- * News and testimonials live here until Blog / Testimonial models exist.
+ * News posts live here (marked `sample: true`) until a Blog model exists.
+ * Testimonials come from real reviews (getHomeTestimonials); the ones here are
+ * marked samples, only used to fill up when there are fewer than 3 good reviews.
  */
 import { asset, type Asset } from "@/lib/assets";
 
@@ -44,10 +46,18 @@ export type Promo = {
 };
 
 export type Partner = { name: string; image: Asset; hoverImage: Asset };
-export type Feature = { title: string; description: string; icon: Asset };
+export type Feature = {
+  title: string;
+  description: string;
+  icon: Asset;
+  /** Below laptop: the app's shorter chip copy (designs/mobile/HomeFeed.dc.html). */
+  app: { title: string; description: string };
+};
 export type Section = { title: string; viewAll?: Cta };
 
 export type NewsPost = {
+  /** SAMPLE CONTENT: there is no Blog model yet; replace these with real posts when it exists. */
+  sample?: true;
   date: string; // ISO date; shown as "18 NOV"
   tag: string;
   author: string;
@@ -58,11 +68,14 @@ export type NewsPost = {
 };
 
 export type Testimonial = {
+  /** SAMPLE CONTENT: only shown to fill up when there are fewer than 3 real reviews. */
+  sample?: true;
   quote: string;
   name: string;
   role: string;
   rating: number;
-  avatar: Asset;
+  /** null → initials avatar. */
+  avatar: { url: string } | null;
 };
 
 export type HomeContent = {
@@ -92,12 +105,13 @@ export type HomeContent = {
   testimonials: readonly Testimonial[];
   /** Logos rest gray; `hoverImage` is the brand-green state shown on hover. */
   partners: readonly Partner[];
-  instagram: { href: string; images: readonly Asset[] };
+  /** `handle`: the link label in the mobile heading (designs/mobile/HomeFeed.dc.html). */
+  instagram: { href: string; handle: string; images: readonly Asset[] };
 };
 
 const shop: Cta = { label: "Shop now", href: "/shop" };
-const lorem =
-  "Pellentesque eu nibh eget mauris congue mattis mattis nec tellus. Phasellus imperdiet elit eu magna dictum, bibendum cursus velit sodales. Donec sed neque eget";
+// SAMPLE CONTENT – shown only when there are fewer than 3 real 4–5★ reviews.
+const sampleQuote = "[Sample review] Fresh produce, careful packing and delivery right on time. Replace with real reviews.";
 
 export const homeContent = {
   hero: {
@@ -132,21 +146,25 @@ export const homeContent = {
       title: "Free Shipping",
       description: "Free shipping on all your order",
       icon: asset("icons", "delivery-truck"),
+      app: { title: "Free Shipping", description: "On all your order" },
     },
     {
       title: "Customer Support 24/7",
       description: "Instant access to Support",
       icon: asset("icons", "headphones"),
+      app: { title: "Support 24/7", description: "Instant access" },
     },
     {
       title: "100% Secure Payment",
       description: "We ensure your money is save",
       icon: asset("icons", "shopping-bag"),
+      app: { title: "100% Secure", description: "bKash · Card · COD" },
     },
     {
       title: "Money-Back Guarantee",
       description: "30 Days Money-Back Guarantee",
       icon: asset("icons", "package"),
+      app: { title: "Money-Back", description: "30 days guarantee" },
     },
   ],
   sections: {
@@ -193,39 +211,43 @@ export const homeContent = {
     cta: { label: "Shop Now", href: "/shop" },
     image: asset("banners", "discount-bg"),
   },
+  // SAMPLE CONTENT – replace when a Blog model exists.
   news: [
     {
+      sample: true,
       date: "2026-11-18",
       tag: "Food",
       author: "Admin",
       comments: 65,
-      title: "Curabitur porttitor orci eget neque accumsan venenatis. Nunc fermentum.",
+      title: "[Sample] Citrus season: how to pick the juiciest oranges",
       href: "/blog",
       image: asset("blog", "blog-1"),
     },
     {
+      sample: true,
       date: "2026-01-29",
       tag: "Food",
       author: "Admin",
       comments: 65,
-      title: "Eget lobortis lorem lacinia. Vivamus pharetra semper,",
+      title: "[Sample] Five quick breakfasts with fresh fruit",
       href: "/blog",
       image: asset("blog", "blog-2"),
     },
     {
+      sample: true,
       date: "2026-02-21",
       tag: "Food",
       author: "Admin",
       comments: 65,
-      title: "Maecenas blandit risus elementum mauris malesuada.",
+      title: "[Sample] Build a better salad in ten minutes",
       href: "/blog",
       image: asset("blog", "blog-3"),
     },
   ],
   testimonials: [
-    { quote: lorem, name: "Robert Fox", role: "Customer", rating: 5, avatar: asset("avatars", "robert-fox") },
-    { quote: lorem, name: "Dianne Russell", role: "Customer", rating: 5, avatar: asset("avatars", "dianne-russell") },
-    { quote: lorem, name: "Eleanor Pena", role: "Customer", rating: 5, avatar: asset("avatars", "eleanor-pena") },
+    { sample: true, quote: sampleQuote, name: "Robert Fox", role: "Customer", rating: 5, avatar: asset("avatars", "robert-fox") },
+    { sample: true, quote: sampleQuote, name: "Dianne Russell", role: "Customer", rating: 5, avatar: asset("avatars", "dianne-russell") },
+    { sample: true, quote: sampleQuote, name: "Eleanor Pena", role: "Customer", rating: 5, avatar: asset("avatars", "eleanor-pena") },
   ],
   partners: [
     { name: "Steps", image: asset("logos", "steps"), hoverImage: asset("logos", "steps-hover") },
@@ -237,6 +259,7 @@ export const homeContent = {
   ],
   instagram: {
     href: "https://instagram.com",
+    handle: "@ecofy",
     images: [1, 2, 3, 4, 5, 6].map((n) =>
       asset("instagram", `instagram-${n}` as `instagram-${1 | 2 | 3 | 4 | 5 | 6}`),
     ),

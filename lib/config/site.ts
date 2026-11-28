@@ -61,6 +61,15 @@ export const siteConfig = {
       ],
     },
   ],
+  /** Below laptop: the compact app footer's single row of links (designs/mobile/HomeFeed.dc.html). */
+  appFooterLinks: [
+    { label: "My Account", href: "/account" },
+    { label: "Order History", href: "/account/orders" },
+    { label: "Track Order", href: "/account/orders" },
+    { label: "FAQs", href: "/faqs" },
+    { label: "Terms & Condition", href: "/terms" },
+    { label: "Privacy Policy", href: "/privacy" },
+  ],
   social: [
     { network: "facebook", label: "Facebook", href: "https://facebook.com" },
     { network: "twitter", label: "Twitter", href: "https://twitter.com" },
@@ -73,6 +82,11 @@ export const siteConfig = {
       "Pellentesque eu nibh eget mauris congue mattis mattis nec tellus. Phasellus imperdiet elit eu magna.",
     placeholder: "Your email address",
     cta: "Subscribe",
+    /** Below laptop: the dark newsletter card (designs/mobile/HomeFeed.dc.html). */
+    app: {
+      title: "Subscribe to our Newsletter",
+      description: "Weekly deals, new arrivals and seasonal picks, straight to your inbox.",
+    },
   },
   copyright: "Ecofy eCommerce © 2021. All Rights Reserved",
   paymentBadges: [
@@ -91,8 +105,15 @@ export const siteConfig = {
   languages: readonly string[];
   mainNav: readonly NavLink[];
   footerGroups: readonly { title: string; links: readonly NavLink[] }[];
+  appFooterLinks: readonly NavLink[];
   social: readonly { network: SocialNetwork; label: string; href: string }[];
-  newsletter: { title: string; description: string; placeholder: string; cta: string };
+  newsletter: {
+    title: string;
+    description: string;
+    placeholder: string;
+    cta: string;
+    app: { title: string; description: string };
+  };
   copyright: string;
   paymentBadges: readonly { label: string; image: Asset }[];
 };

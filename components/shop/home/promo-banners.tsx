@@ -7,11 +7,17 @@ import type { Promo } from "@/lib/config/home";
 import { CountdownTimer } from "../countdown-timer";
 import { laptopSizes } from "@/lib/image-sizes";
 
-/** Three promo banners (424×536): a rail below laptop (85% / 48%), 3 columns from laptop. */
+/**
+ * Three promo banners.
+ * - Laptop+: 424×536 banners in 3 columns, copy centred over the photo.
+ * - Below laptop (designs/mobile/HomeFeed.dc.html): a rail of 264 design-px deal
+ *   cards (18rem on tablet): copy on the tone colour, then a 96 design-px photo strip.
+ * The "Sale of the Month" countdown is live (end of the current month).
+ */
 export function PromoBanners({ promos }: { promos: readonly Promo[] }) {
   return (
-    <section aria-label="Offers" className="reveal">
-      <Rail size="wide" laptop="grid" className="laptop:grid-cols-3 laptop:gap-6">
+    <section aria-label="Deals" className="reveal">
+      <Rail size="deal" laptop="grid" className="laptop:grid-cols-3 laptop:gap-6">
         {promos.map((p) => (
           <RailItem key={p.title}>
             <PromoBanner promo={p} />
@@ -33,45 +39,59 @@ function PromoBanner({ promo, className }: { promo: Promo; className?: string })
   return (
     <div
       className={cn(
-        "group/banner relative isolate flex aspect-[424/536] flex-col items-center overflow-hidden rounded-lg px-6 pt-8 text-center",
+        "group/banner relative isolate flex h-full flex-col overflow-hidden rounded-[1.25rem] laptop:aspect-[424/536] laptop:h-auto laptop:items-center laptop:rounded-lg laptop:px-6 laptop:pt-8 laptop:text-center",
         toneClass[promo.tone],
         className,
       )}
     >
-      <Image
-        src={promo.image.url}
-        alt=""
-        fill
-        sizes={`${laptopSizes(424)}, (width >= 48rem) 48vw, 85vw`}
-        className="-z-10 object-cover object-bottom transition-[scale] duration-700 ease-out motion-safe:laptop:group-hover/banner:scale-105"
-      />
-      <p className="text-copy font-medium tracking-wide uppercase">{promo.eyebrow}</p>
-      <h2 className="mt-4 text-h1 laptop:mt-5">{promo.title}</h2>
-      {promo.countdown && <CountdownTimer mode={promo.countdown} tone="inverse" className="mt-4" />}
-      {promo.price && (
-        <p className="mt-4 text-lead">
-          {promo.price.lead} <span className="text-h4 font-semibold text-warning">{promo.price.value}</span>
+      {/* Below laptop: the 96 design-px photo strip under the copy; laptop+: the full background. */}
+      <div className="relative order-last mt-auto h-24 w-full laptop:absolute laptop:inset-0 laptop:-z-10 laptop:order-none laptop:mt-0 laptop:h-auto">
+        <Image
+          src={promo.image.url}
+          alt=""
+          fill
+          sizes={`${laptopSizes(424)}, (width >= 48rem) 288px, 264px`}
+          className="object-cover object-bottom transition-[scale] duration-700 ease-out motion-safe:laptop:group-hover/banner:scale-105"
+        />
+      </div>
+      <div className="flex flex-col items-start gap-1 px-4 pt-4 pb-2.5 laptop:contents">
+        <p className="text-[0.625rem] font-semibold tracking-wider uppercase laptop:text-copy laptop:font-medium laptop:tracking-wide">
+          {promo.eyebrow}
         </p>
-      )}
-      {promo.highlight && (
-        <p className="mt-3 flex items-center gap-3 text-lead">
-          {promo.highlight.lead}
-          <span className="rounded-md bg-foreground px-3 py-1.5 text-h4 font-semibold text-warning">
-            {promo.highlight.value}
-          </span>
-        </p>
-      )}
-      <Link
-        href={promo.cta.href}
-        className={cn(
-          "group/cta mt-6 inline-flex h-11.25 items-center gap-3 rounded-full bg-background px-8 text-copy font-semibold text-primary transition-colors hover:bg-secondary",
-          inverse && "shadow-dropdown",
+        <h2 className="text-xl leading-tight font-semibold laptop:mt-5 laptop:text-h1 laptop:leading-[1.2]">{promo.title}</h2>
+        {promo.countdown && (
+          <>
+            <CountdownTimer mode={promo.countdown} tone="inverse" size="sm" className="-ml-2.5 justify-start laptop:hidden" />
+            <CountdownTimer mode={promo.countdown} tone="inverse" className="mt-4 hidden laptop:flex" />
+          </>
         )}
-      >
-        {promo.cta.label}
-        <span className="sr-only">: {promo.title}</span>
-        <ArrowRightIcon aria-hidden className="size-5 transition-transform duration-300 motion-safe:group-hover/cta:translate-x-1" />
-      </Link>
+        {promo.price && (
+          <p className="text-[0.8125rem] laptop:mt-4 laptop:text-lead">
+            {promo.price.lead}{" "}
+            <span className="font-bold text-warning laptop:text-h4 laptop:font-semibold">{promo.price.value}</span>
+          </p>
+        )}
+        {promo.highlight && (
+          <p className="flex items-center gap-1.5 text-[0.8125rem] laptop:mt-3 laptop:gap-3 laptop:text-lead">
+            {promo.highlight.lead}
+            <span className="rounded-sm bg-foreground px-1.5 py-px font-bold text-warning laptop:rounded-md laptop:px-3 laptop:py-1.5 laptop:text-h4 laptop:font-semibold">
+              {promo.highlight.value}
+            </span>
+          </p>
+        )}
+        <Link
+          href={promo.cta.href}
+          className={cn(
+            "group/cta inline-flex items-center gap-1 text-caption font-semibold transition-colors",
+            "laptop:mt-6 laptop:h-11.25 laptop:gap-3 laptop:rounded-full laptop:bg-background laptop:px-8 laptop:text-copy laptop:text-primary laptop:hover:bg-secondary",
+            inverse ? "text-brand-light laptop:shadow-dropdown" : "text-foreground",
+          )}
+        >
+          {promo.cta.label}
+          <span className="sr-only">: {promo.title}</span>
+          <ArrowRightIcon aria-hidden className="size-3.5 transition-transform duration-300 laptop:size-5 motion-safe:group-hover/cta:translate-x-1" />
+        </Link>
+      </div>
     </div>
   );
 }

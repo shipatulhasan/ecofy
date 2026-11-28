@@ -37,6 +37,7 @@ Never call Figma MCP tools in this project. All design data lives in /designs.
   - `pnpm db:seed` copies `designs/assets` → `public/seed`. `pnpm assets:crop` regenerates the crops.
   - Banners (hero, promo, discount) are in the manifest's `banners` group for the Home page.
 - **No hard-coded colors:**
+  - Below laptop, buttons and links with white text use `primary-strong` (#00890A, AA contrast); brand `primary` (#00B207) is for accents and green fills with `on-primary` (dark) text. Laptop+ keeps the PNG's `primary`.
   - No hex values in app code. Use token utilities (`bg-primary`, `text-brand-dark`, `bg-sale-soft`, …).
   - Enforced by `pnpm lint` (`scripts/check-design-rules.ts`).
   - The admin theme is applied by the `.theme-admin` class (`app/admin/layout.tsx`).
@@ -90,7 +91,7 @@ The system is defined in `app/globals.css` and `designs/tokens.json`. The per-sc
   - shadcn controls get this automatically: `globals.css` sets a min-height on their `data-slot`s below laptop.
   - Custom links and icon buttons use the `tap-target` utility.
   - Checkboxes, radios and switches sit inside a `<Label>`.
-- **Header:** full 3-row nav on laptop/desktop. On tablet/mobile it's a compact sticky app bar (logo, search icon, cart) plus the bottom tab bar. There's no hamburger.
+- **Header:** full 3-row nav on laptop/desktop. On tablet/mobile it's the sticky app header from `designs/mobile/Main.dc.html`: logo + "Deliver to <area>" (`components/shop/delivery-area.tsx`), bell (→ order updates) and wishlist buttons, then a search row (`HeaderSearch`: field → `/search?focus=1`, filter → `/shop?filters=open`; hidden on screens listed in `SEARCH_ROW_HIDDEN_ON`). The cart lives in the bottom tab bar and the mini-cart bar. There's no hamburger.
 - **Filters:** sidebar on laptop/desktop; bottom sheet (`BottomSheet`) below.
 - **Account nav** follows the same pattern. The **admin sidebar** keeps the shadcn Sidebar `Sheet` (admin isn't part of the app shell).
 - **Type and spacing come from the responsive tokens.** They step down per layer automatically:
@@ -112,6 +113,7 @@ Below 1024px the storefront behaves like a native app. Laptop and desktop follow
   - Tabs: Home, Shop, Search, Cart (optimistic badge), Account.
   - Visible on every shop page. It hides itself while a text field has focus (CSS) and isn't rendered on `/checkout*`.
   - New tab-level routes go in its `tabs` list. Focused flows go in `HIDDEN_ON`.
+- **Mini-cart bar** (`components/shop/mobile/mini-cart-bar.tsx`): "N items in cart · total · View cart" above the tab bar while the cart has items, from the same optimistic store as the badge. Not rendered on `/cart`, `/checkout*` or auth; hidden by CSS under a `StickyActionBar`. Below laptop it replaces opening the mini-cart sheet after an add (`openDrawer` skips the sheet while the bar is visible).
 - **Cart:** one client store (`components/shop/cart/cart-provider.tsx`, `useCart()`) feeds the header, tab badge, mini cart and `/cart`. Prices and totals are computed on the server (`lib/queries/cart.ts`, `lib/cart/pricing.ts`); cart and wishlist actions return the new state and call `refresh()`. Guests' cart and wishlist live in httpOnly cookies and merge on sign-in (`lib/cart/merge.ts`, Better Auth after-hook in `lib/auth.ts`).
 - **Bottom sheets, not modals or side panels:**
   - Filters, sort, variant pickers and the mini cart use `BottomSheet` (`components/shared/bottom-sheet.tsx`, vaul Drawer with a drag handle).
@@ -128,7 +130,8 @@ Below 1024px the storefront behaves like a native app. Laptop and desktop follow
   - Position with the app-shell variables in `app/globals.css`, never raw offsets:
     - `--app-header-h`: sticky header height, including the top inset;
     - `--app-bottom-nav`: tab bar height, including the bottom inset; 0 when it's hidden or absent;
-    - `--app-bottom-safe`: the bottom inset not already covered.
+    - `--app-bottom-safe`: the bottom inset not already covered;
+    - `--app-mini-cart`: the mini-cart bar's space above the tab bar; 0 when it's absent.
   - Example: `bottom-(--app-bottom-nav) pb-(--app-bottom-safe)`.
   - `body` is already padded for the tab bar. Side insets: `px-safe-gutter`.
 - **Touch feel:**

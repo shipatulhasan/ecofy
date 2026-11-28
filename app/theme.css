@@ -11,6 +11,12 @@
   --popover-foreground: oklch(0.2134 0 0); /* #191919 */
   --primary: oklch(0.6617 0.2239 142.669); /* #00B207 */
   --primary-foreground: oklch(1 0 0); /* #FFFFFF */
+  --primary-strong: oklch(0.5462 0.1832 142.939); /* #00890A */
+  --primary-strong-foreground: oklch(1 0 0); /* #FFFFFF */
+  --primary-soft: oklch(0.9572 0.0261 147.149); /* #E6F6E7 */
+  --on-primary: oklch(0.2163 0.0446 144.837); /* #0B1F0C */
+  --brand-deep: oklch(0.2791 0.0542 150.266); /* #12301A */
+  --brand-forest: oklch(0.5106 0.1632 143.093); /* #107C15 */
   --secondary: oklch(0.9642 0.0243 147.293); /* #E9F8EA */
   --secondary-foreground: oklch(0.497 0.1257 144.077); /* #2C742F */
   --muted: oklch(0.9761 0 0); /* #F7F7F7 */
@@ -44,6 +50,7 @@
   --footer-muted: oklch(0.5999 0 0); /* #808080 */
   --overlay: oklch(0 0 0 / 0.702); /* #000000B3 */
   --logo-leaf: oklch(0.6617 0.2239 142.669); /* #00B207 */
+  --pay-bkash: oklch(0.5032 0.1935 2.714); /* #B4135A */
   --primary-hover: oklch(0.497 0.1257 144.077); /* #2C742F */
   --sidebar: oklch(0.9851 0 0); /* #FAFAFA */
   --sidebar-foreground: oklch(0.4461 0.0263 256.802); /* #4B5563 */
@@ -71,8 +78,8 @@
   --elevation-modal: 0 24px 64px 0 rgba(0, 0, 0, 0.16);
 
   /* Responsive scale — mobile base, stepping up per layer. */
-  --gutter: 1.5rem;
-  --section-gap: 2rem;
+  --gutter: 1rem;
+  --section-gap: 1.75rem;
   --fs-display: 2rem;
   --lh-display: 1.2;
   --fw-display: 600;
@@ -98,6 +105,7 @@
   --lh-caption: 1.5;
   --fw-caption: 400;
   @variant tablet {
+    --gutter: 1.5rem;
     --section-gap: 2.25rem;
     --fs-display: 2.5rem;
     --fs-h1: 1.875rem;
@@ -218,6 +226,13 @@ body:has(.theme-admin) {
   --color-brand-dark: var(--brand-dark);
   --color-brand-light: var(--brand-light);
   --color-brand-ink: var(--brand-ink);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-forest: var(--brand-forest);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-strong-foreground: var(--primary-strong-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-pay-bkash: var(--pay-bkash);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);

@@ -106,6 +106,8 @@ export type ProductCardData = {
   ratingAvg: number;
   reviewCount: number;
   dealEndsAt: string | null; // ISO
+  /** Sellable variants. > 1 → the mobile app card opens the variant picker (Quick View) instead of adding. */
+  variantCount: number;
 };
 
 export const productCardSelect = {
@@ -122,6 +124,7 @@ export const productCardSelect = {
     take: 1,
     select: { id: true, name: true, priceCents: true, compareAtCents: true, stock: true },
   },
+  _count: { select: { variants: true } },
 } satisfies Prisma.ProductSelect;
 
 export type ProductCardRow = Prisma.ProductGetPayload<{ select: typeof productCardSelect }>;
@@ -143,6 +146,7 @@ function toProductCard(row: ProductCardRow): ProductCardData | null {
     ratingAvg: row.ratingAvg,
     reviewCount: row.reviewCount,
     dealEndsAt: row.dealEndsAt?.toISOString() ?? null,
+    variantCount: row._count.variants,
   };
 }
 

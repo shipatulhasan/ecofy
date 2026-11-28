@@ -49,3 +49,4 @@ next-env.d.ts
 /designs
 # uploaded files in dev (lib/avatars.ts → UPLOAD_DIR)
 /.data
+.CLAUDE.md

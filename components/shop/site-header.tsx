@@ -1,9 +1,9 @@
-import { ChevronDownIcon, MapPinIcon, MenuIcon, PhoneCallIcon, SearchIcon } from "lucide-react";
+import { BellIcon, ChevronDownIcon, MapPinIcon, MenuIcon, PhoneCallIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Container } from "@/components/shared/container";
-import { Logo } from "@/components/shared/logo";
+import { Logo, LogoMark } from "@/components/shared/logo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,22 +16,28 @@ import { getStoreSettings } from "@/lib/queries/settings";
 import { CurrencySwitcher } from "@/components/shared/currency-switcher";
 import { getCategoryTree } from "@/lib/queries/catalog";
 import { CartDrawer } from "./cart/cart-drawer";
-import { AuthLinks, HeaderBackButton, NavLinks, WishlistLink } from "./header-client";
+import { DeliverTo } from "./delivery-area";
+import { AuthLinks, HeaderBackButton, HeaderSearch, NavLinks, WishlistLink } from "./header-client";
 
 /**
  * Storefront header (Figma "Navigation" 1920×191): green top bar, main bar
  * (logo, search, wishlist with count, cart → mini cart) and nav bar (All Categories, links, phone).
  *
  * - Laptop+: all three rows as in the PNG, scrolling with the page.
- * - Below laptop: a compact app bar with the logo, a search icon and the cart. It's
- *   sticky, translucent, clears the status bar (top safe area) and stays anchored
- *   during page transitions. Main navigation lives in the bottom tab bar
- *   (components/shop/mobile/bottom-nav.tsx), so there is no hamburger.
- *   `--app-header-h` (app/globals.css) mirrors its height for sticky toolbars below it.
+ * - Below laptop: the app header from designs/mobile/Main.dc.html. Row 1: logo mark,
+ *   store name and the "Deliver to <area>" line (<DeliverTo>, opens the area picker
+ *   sheet), then the bell (→ order updates) and wishlist as 44px round buttons.
+ *   Row 2 (<HeaderSearch>, most screens): a search field that opens /search and the
+ *   filter button (→ /shop with the filter sheet open). Sticky, translucent, clears
+ *   the status bar (top safe area) and stays anchored during page transitions.
+ *   Main navigation lives in the bottom tab bar (components/shop/mobile/bottom-nav.tsx)
+ *   and the cart in the mini-cart bar, so there's no hamburger or header cart.
+ *   `--app-header-h` (app/globals.css) mirrors its height (with or without the
+ *   search row) for sticky toolbars below it.
  */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md [view-transition-name:site-header] laptop:static laptop:bg-background laptop:pt-0 laptop:backdrop-blur-none">
+    <header data-slot="site-header" className="sticky top-0 z-40 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md [view-transition-name:site-header] laptop:static laptop:bg-background laptop:pt-0 laptop:backdrop-blur-none">
       <TopBar />
       <MainBar />
       <NavBar />
@@ -107,24 +113,36 @@ async function MainBar() {
   const { store } = await getStoreSettings();
   return (
     <div className="border-b border-border laptop:border-b-0">
-      <Container className="flex h-16 items-center gap-3 laptop:h-23.25 laptop:justify-between">
+      <Container className="mt-3.5 mb-3 flex h-11 items-center gap-2 laptop:my-0 laptop:h-23.25 laptop:justify-between laptop:gap-3">
         <HeaderBackButton />
-        <Logo name={store.name} logoUrl={store.logoUrl} />
+        <Logo name={store.name} logoUrl={store.logoUrl} className="hidden laptop:inline-flex" />
+        {/* Below laptop: mark + name, and the delivery area under the name. */}
+        <div className="flex min-w-0 items-center gap-2 laptop:hidden">
+          <Link href="/" tabIndex={-1} aria-hidden className="shrink-0">
+            <LogoMark className="h-7.5 w-auto" />
+          </Link>
+          <div className="flex min-w-0 flex-col">
+            <Link href="/" className="self-start text-[1.375rem] leading-tight font-semibold tracking-tight text-foreground">
+              {store.name}
+            </Link>
+            <DeliverTo />
+          </div>
+        </div>
         <SearchForm className="hidden laptop:block laptop:max-w-124.5 laptop:flex-none laptop:basis-124.5" />
         <div className="ml-auto flex items-center gap-1 laptop:ml-0 laptop:gap-4">
-          {/* Below laptop: search is its own screen (also the Search tab). */}
           <Link
-            href="/search"
-            aria-label="Search products"
-            className="tap-target press grid place-items-center text-foreground laptop:hidden"
+            href="/account/orders"
+            aria-label="Order updates"
+            className="press grid size-11 shrink-0 place-items-center rounded-full bg-muted-strong text-foreground laptop:hidden"
           >
-            <SearchIcon aria-hidden className="size-6 stroke-[1.5]" />
+            <BellIcon aria-hidden className="size-5 stroke-[1.8]" />
           </Link>
           <WishlistLink />
           <span aria-hidden className="hidden h-6 w-px bg-border laptop:block" />
           <CartDrawer />
         </div>
       </Container>
+      <HeaderSearch />
     </div>
   );
 }
