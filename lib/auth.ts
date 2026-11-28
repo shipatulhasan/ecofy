@@ -4,12 +4,12 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
-import { CART_COOKIE } from "@/lib/cart-cookie";
+import { CART_COOKIE, LEGACY_CART_COOKIE } from "@/lib/cart-cookie";
 import { mergeGuestIntoUser } from "@/lib/cart/merge";
 import { prisma } from "@/lib/db";
 import { sendMail } from "@/lib/mail";
 import { consume } from "@/lib/rate-limit";
-import { parseWishlistCookie, WISHLIST_COOKIE } from "@/lib/wishlist-cookie";
+import { LEGACY_WISHLIST_COOKIE, parseWishlistCookie, WISHLIST_COOKIE } from "@/lib/wishlist-cookie";
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -127,8 +127,9 @@ export const auth = betterAuth({
     after: createAuthMiddleware(async (ctx) => {
       const userId = ctx.context.newSession?.user.id;
       if (!userId || !/^\/(sign-in\/|sign-up\/|callback\/|verify-email)/.test(ctx.path)) return;
-      const guestToken = ctx.getCookie(CART_COOKIE);
-      const guestWishlist = parseWishlistCookie(ctx.getCookie(WISHLIST_COOKIE));
+      // Current cookie names first, then the pre-rename ones (lib/cookie-names.ts).
+      const guestToken = ctx.getCookie(CART_COOKIE) || ctx.getCookie(LEGACY_CART_COOKIE);
+      const guestWishlist = parseWishlistCookie(ctx.getCookie(WISHLIST_COOKIE) || ctx.getCookie(LEGACY_WISHLIST_COOKIE));
       if (!guestToken && guestWishlist.length === 0) return;
       try {
         await mergeGuestIntoUser(userId, guestToken, guestWishlist);
@@ -137,8 +138,14 @@ export const auth = betterAuth({
         console.error("[auth] guest cart merge failed", err);
         return;
       }
-      if (guestToken) ctx.setCookie(CART_COOKIE, "", { path: "/", maxAge: 0 });
-      if (guestWishlist.length > 0) ctx.setCookie(WISHLIST_COOKIE, "", { path: "/", maxAge: 0 });
+      if (guestToken) {
+        ctx.setCookie(CART_COOKIE, "", { path: "/", maxAge: 0 });
+        ctx.setCookie(LEGACY_CART_COOKIE, "", { path: "/", maxAge: 0 });
+      }
+      if (guestWishlist.length > 0) {
+        ctx.setCookie(WISHLIST_COOKIE, "", { path: "/", maxAge: 0 });
+        ctx.setCookie(LEGACY_WISHLIST_COOKIE, "", { path: "/", maxAge: 0 });
+      }
     }),
   },
   // Must be last: lets server actions set auth cookies.

@@ -172,23 +172,23 @@ type SeedUser = {
 // User Dashboard, admin Customers table and PDP Customer Feedback.
 const users: SeedUser[] = [
   // Dev fixture only: production bootstraps its first admin with `pnpm admin:create`.
-  { key: "admin", name: "Wade Warren", email: "admin@ecomfy.test", role: "ADMIN", staffRoleId: SUPER_ADMIN_ROLE_ID, phone: "01711000120", createdDaysAgo: 400 },
+  { key: "admin", name: "Wade Warren", email: "admin@ecofy.test", role: "ADMIN", staffRoleId: SUPER_ADMIN_ROLE_ID, phone: "01711000120", createdDaysAgo: 400 },
   // Manager: orders, products, customers, transactions (read); no coupons / settings / members.
-  { key: "staff", name: "Olivia Rhye", email: "staff@ecomfy.test", role: "STAFF", staffRoleId: DEFAULT_STAFF_ROLE_ID, phone: "01711000121", createdDaysAgo: 120 },
+  { key: "staff", name: "Olivia Rhye", email: "staff@ecofy.test", role: "STAFF", staffRoleId: DEFAULT_STAFF_ROLE_ID, phone: "01711000121", createdDaysAgo: 120 },
   // Control Authority role list: one member per preset.
-  { key: "editor", name: "Esther Howard", email: "editor@ecomfy.test", role: "STAFF", staffRoleId: "role_editor", phone: "01711000122", createdDaysAgo: 90 },
-  { key: "support", name: "Devon Lane", email: "support@ecomfy.test", role: "STAFF", staffRoleId: "role_support", phone: "01711000123", createdDaysAgo: 60 },
-  { key: "dianne", name: "Dianne Russell", email: "dianne.russell@ecomfy.test", phone: "01712555011", createdDaysAgo: 600 },
-  { key: "john", name: "John Doe", email: "john.doe@ecomfy.test", phone: "01813000001", createdDaysAgo: 320 },
-  { key: "jane", name: "Jane Smith", email: "jane.smith@ecomfy.test", phone: "01913000002", status: "INACTIVE", createdDaysAgo: 280 },
-  { key: "emily", name: "Emily Davis", email: "emily.davis@ecomfy.test", phone: "01613000003", status: "VIP", createdDaysAgo: 500 },
+  { key: "editor", name: "Esther Howard", email: "editor@ecofy.test", role: "STAFF", staffRoleId: "role_editor", phone: "01711000122", createdDaysAgo: 90 },
+  { key: "support", name: "Devon Lane", email: "support@ecofy.test", role: "STAFF", staffRoleId: "role_support", phone: "01711000123", createdDaysAgo: 60 },
+  { key: "dianne", name: "Dianne Russell", email: "dianne.russell@ecofy.test", phone: "01712555011", createdDaysAgo: 600 },
+  { key: "john", name: "John Doe", email: "john.doe@ecofy.test", phone: "01813000001", createdDaysAgo: 320 },
+  { key: "jane", name: "Jane Smith", email: "jane.smith@ecofy.test", phone: "01913000002", status: "INACTIVE", createdDaysAgo: 280 },
+  { key: "emily", name: "Emily Davis", email: "emily.davis@ecofy.test", phone: "01613000003", status: "VIP", createdDaysAgo: 500 },
   // Signed up but never verified the email (auth flows: verification banner / resend).
-  { key: "unverified", name: "Arif Hossain", email: "arif.hossain@ecomfy.test", phone: "01515000004", emailVerified: false, createdDaysAgo: 2 },
+  { key: "unverified", name: "Arif Hossain", email: "arif.hossain@ecofy.test", phone: "01515000004", emailVerified: false, createdDaysAgo: 2 },
   // PDP reviewers: avatars cropped from the Customer Feedback PNG (Jane Cooper has the placeholder).
-  { key: "kristin", name: "Kristin Watson", email: "kristin.watson@ecomfy.test", image: asset("avatars", "kristin-watson").url, createdDaysAgo: 200 },
-  { key: "janec", name: "Jane Cooper", email: "jane.cooper@ecomfy.test", createdDaysAgo: 190 },
-  { key: "jacob", name: "Jacob Jones", email: "jacob.jones@ecomfy.test", image: asset("avatars", "jacob-jones").url, createdDaysAgo: 150 },
-  { key: "ralph", name: "Ralph Edwards", email: "ralph.edwards@ecomfy.test", image: asset("avatars", "ralph-edwards").url, createdDaysAgo: 120 },
+  { key: "kristin", name: "Kristin Watson", email: "kristin.watson@ecofy.test", image: asset("avatars", "kristin-watson").url, createdDaysAgo: 200 },
+  { key: "janec", name: "Jane Cooper", email: "jane.cooper@ecofy.test", createdDaysAgo: 190 },
+  { key: "jacob", name: "Jacob Jones", email: "jacob.jones@ecofy.test", image: asset("avatars", "jacob-jones").url, createdDaysAgo: 150 },
+  { key: "ralph", name: "Ralph Edwards", email: "ralph.edwards@ecofy.test", image: asset("avatars", "ralph-edwards").url, createdDaysAgo: 120 },
 ];
 
 async function reset() {
@@ -389,7 +389,7 @@ const dianneAddress = {
   city: "Banani",
   district: "Dhaka",
   zip: "1213",
-  email: "dianne.russell@ecomfy.test",
+  email: "dianne.russell@ecofy.test",
   phone: "01712555011",
 };
 
@@ -720,16 +720,16 @@ async function main() {
   const expired = newInviteToken();
   await prisma.adminInvite.createMany({
     data: [
-      { email: "new.staff@ecomfy.test", firstName: "Nadia", lastName: "Islam", role: "STAFF", staffRoleId: "role_editor", tokenHash: pending.tokenHash, invitedById: u.admin!, expiresAt: inviteExpiry() },
-      { email: "late.staff@ecomfy.test", firstName: "Rafiq", lastName: "Uddin", role: "STAFF", staffRoleId: DEFAULT_STAFF_ROLE_ID, tokenHash: expired.tokenHash, invitedById: u.admin!, expiresAt: new Date(Date.now() - 3_600_000), createdAt: new Date(Date.now() - 49 * 3_600_000) },
-      { email: "staff@ecomfy.test", firstName: "Olivia", lastName: "Rhye", role: "STAFF", staffRoleId: DEFAULT_STAFF_ROLE_ID, tokenHash: hashInviteToken("seed-used-invite-token-olivia"), invitedById: u.admin!, expiresAt: inviteExpiry(daysAgo(120)), acceptedAt: daysAgo(120), acceptedUserId: u.staff!, createdAt: daysAgo(121) },
+      { email: "new.staff@ecofy.test", firstName: "Nadia", lastName: "Islam", role: "STAFF", staffRoleId: "role_editor", tokenHash: pending.tokenHash, invitedById: u.admin!, expiresAt: inviteExpiry() },
+      { email: "late.staff@ecofy.test", firstName: "Rafiq", lastName: "Uddin", role: "STAFF", staffRoleId: DEFAULT_STAFF_ROLE_ID, tokenHash: expired.tokenHash, invitedById: u.admin!, expiresAt: new Date(Date.now() - 3_600_000), createdAt: new Date(Date.now() - 49 * 3_600_000) },
+      { email: "staff@ecofy.test", firstName: "Olivia", lastName: "Rhye", role: "STAFF", staffRoleId: DEFAULT_STAFF_ROLE_ID, tokenHash: hashInviteToken("seed-used-invite-token-olivia"), invitedById: u.admin!, expiresAt: inviteExpiry(daysAgo(120)), acceptedAt: daysAgo(120), acceptedUserId: u.staff!, createdAt: daysAgo(121) },
     ],
   });
   await prisma.auditLog.createMany({
     data: [
-      { actorId: u.admin!, action: "invite.create", entity: "AdminInvite", after: { email: "staff@ecomfy.test", role: "STAFF" }, createdAt: daysAgo(121) },
-      { actorId: u.staff!, action: "invite.accept", entity: "AdminInvite", after: { email: "staff@ecomfy.test", role: "STAFF" }, createdAt: daysAgo(120) },
-      { actorId: u.admin!, action: "invite.create", entity: "AdminInvite", after: { email: "new.staff@ecomfy.test", role: "STAFF" } },
+      { actorId: u.admin!, action: "invite.create", entity: "AdminInvite", after: { email: "staff@ecofy.test", role: "STAFF" }, createdAt: daysAgo(121) },
+      { actorId: u.staff!, action: "invite.accept", entity: "AdminInvite", after: { email: "staff@ecofy.test", role: "STAFF" }, createdAt: daysAgo(120) },
+      { actorId: u.admin!, action: "invite.create", entity: "AdminInvite", after: { email: "new.staff@ecofy.test", role: "STAFF" } },
     ],
   });
 
@@ -750,21 +750,21 @@ async function main() {
   console.log(`✔ settings (COD ৳20 fee, ৳20,000 max, no COD in ${noCod.join(" / ")}), zones Inside Dhaka ৳60 / Outside Dhaka ৳120`);
   console.log("\nDemo accounts (passwords come from .env, not printed):");
   console.table([
-    { role: "admin (/admin/login)", email: "admin@ecomfy.test", password: "SEED_PASSWORD" },
-    { role: "staff, Manager (/admin/login)", email: "staff@ecomfy.test", password: "SEED_PASSWORD" },
-    { role: "staff, Editor (/admin/login)", email: "editor@ecomfy.test", password: "SEED_PASSWORD" },
-    { role: "staff, Support (/admin/login)", email: "support@ecomfy.test", password: "SEED_PASSWORD" },
-    { role: "customer (orders, cart, wishlist)", email: "dianne.russell@ecomfy.test", password: "CUSTOMER_PASSWORD" },
-    { role: "customer (email not verified)", email: "arif.hossain@ecomfy.test", password: "CUSTOMER_PASSWORD" },
+    { role: "admin (/admin/login)", email: "admin@ecofy.test", password: "SEED_PASSWORD" },
+    { role: "staff, Manager (/admin/login)", email: "staff@ecofy.test", password: "SEED_PASSWORD" },
+    { role: "staff, Editor (/admin/login)", email: "editor@ecofy.test", password: "SEED_PASSWORD" },
+    { role: "staff, Support (/admin/login)", email: "support@ecofy.test", password: "SEED_PASSWORD" },
+    { role: "customer (orders, cart, wishlist)", email: "dianne.russell@ecofy.test", password: "CUSTOMER_PASSWORD" },
+    { role: "customer (email not verified)", email: "arif.hossain@ecofy.test", password: "CUSTOMER_PASSWORD" },
   ]);
 
   // Spot-check numbers for the dashboard (compare with psql / the widgets).
   const paid = await prisma.order.aggregate({ where: { paymentStatus: "PAID" }, _sum: { totalCents: true }, _count: true });
   console.log(`\nPAID orders: ${paid._count}, revenue ৳${((paid._sum.totalCents ?? 0) / 100).toFixed(2)} (all time)`);
   console.log("\nAdmin invites:");
-  console.log(`  pending  new.staff@ecomfy.test  ${inviteUrl(pending.token, origin)}`);
-  console.log(`  expired  late.staff@ecomfy.test ${inviteUrl(expired.token, origin)}`);
-  console.log(`  used     staff@ecomfy.test      ${inviteUrl("seed-used-invite-token-olivia", origin)}`);
+  console.log(`  pending  new.staff@ecofy.test  ${inviteUrl(pending.token, origin)}`);
+  console.log(`  expired  late.staff@ecofy.test ${inviteUrl(expired.token, origin)}`);
+  console.log(`  used     staff@ecofy.test      ${inviteUrl("seed-used-invite-token-olivia", origin)}`);
 }
 
 main()

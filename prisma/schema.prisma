@@ -1,4 +1,4 @@
-// Ecomfy data model. Fields are derived from the screens in designs/screens/.
+// Ecofy data model. Fields are derived from the screens in designs/screens/.
 // Fields no screen shows are marked `// added:` with the reason.
 // Money is stored as integer cents of BDT, i.e. poisha (Decimal can't cross the
 // server→client boundary). `*Cents` names are kept; USD is display-only (lib/money.ts).
@@ -692,6 +692,21 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
 }
 
+/// Storefront Contact page form (/contact, lib/actions/contact.ts). Public, rate limited per IP.
+model ContactMessage {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  ip        String?
+  userAgent String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
 // ───────────────────────────── settings ─────────────────────────────
 
 /// Store settings, a single row (id "default"). Read via getStoreSettings() (cacheTag "settings").
@@ -718,6 +733,9 @@ model Settings {
   contactEmail               String   @default("hello@ecofy.com")
   contactPhone               String   @default("+880258812345")
   address                    String   @default("House 15, Road 7, Dhanmondi, Dhaka 1205")
+  /// Optional second lines on the Contact page info card (Contact.png shows two of each).
+  supportEmail               String?
+  secondaryPhone             String?
   /// { facebook?, twitter?, pinterest?, instagram? } → URL (empty = the built-in links)
   socialLinks                Json     @default("{}")
   /// null = no free shipping. Compared with the cart subtotal after discounts.
@@ -725,7 +743,7 @@ model Settings {
   /// Unpaid gateway orders expire (stock released) after this many minutes.
   pendingPaymentTtlMin       Int      @default(30)
   allowedUploadTypes         String[] @default(["image/jpeg", "image/png", "image/webp", "image/avif"])
-  seoTitleTemplate           String   @default("%s · Ecomfy")
+  seoTitleTemplate           String   @default("%s · Ecofy")
   seoDescription             String   @default("Fresh fruit, vegetables and organic groceries delivered.")
   ogImageUrl                 String?
   updatedAt                  DateTime @updatedAt

@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { seo, store } = await getStoreSettings();
   return {
     metadataBase: siteUrl,
-    title: { default: "Ecomfy — Fresh & Healthy Organic Food", template: seo.titleTemplate },
+    title: { default: "Ecofy — Fresh & Healthy Organic Food", template: seo.titleTemplate },
     description: seo.description,
     // Installed from the iOS home screen: open full screen. "default" status bar (dark
     // text on white) because black-translucent would put white text over the white header.

@@ -73,6 +73,8 @@ export async function saveStoreSection(input: unknown): Promise<ActionResult<voi
       contactEmail: d.contactEmail,
       contactPhone: d.contactPhone,
       address: d.address,
+      supportEmail: d.supportEmail,
+      secondaryPhone: d.secondaryPhone,
       socialLinks: d.socialLinks,
     }),
   );

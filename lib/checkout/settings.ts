@@ -55,6 +55,9 @@ export type StoreProfile = {
   /** E.164-ish, digits with a leading + ("+880258812345"). */
   contactPhone: string;
   address: string;
+  /** Optional second email / phone (Contact page info card). */
+  supportEmail: string | null;
+  secondaryPhone: string | null;
   socialLinks: Partial<Record<SocialKey, string>>;
 };
 
@@ -93,9 +96,11 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     contactEmail: "hello@ecofy.com",
     contactPhone: "+880258812345",
     address: "House 15, Road 7, Dhanmondi, Dhaka 1205",
+    supportEmail: null,
+    secondaryPhone: null,
     socialLinks: {},
   },
-  seo: { titleTemplate: "%s · Ecomfy", description: "Fresh fruit, vegetables and organic groceries delivered.", ogImageUrl: null },
+  seo: { titleTemplate: "%s · Ecofy", description: "Fresh fruit, vegetables and organic groceries delivered.", ogImageUrl: null },
   zones: [
     { id: "default", name: "Standard delivery", rateCents: 12000, districts: [], isFallback: true, etaText: "3–5 days" },
   ],

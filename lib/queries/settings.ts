@@ -42,6 +42,8 @@ export async function getStoreSettings(): Promise<StoreSettings> {
       contactEmail: row.contactEmail,
       contactPhone: row.contactPhone,
       address: row.address,
+      supportEmail: row.supportEmail,
+      secondaryPhone: row.secondaryPhone,
       socialLinks: Object.fromEntries(Object.entries(stringRecord(row.socialLinks)).filter(([k]) => (SOCIAL_KEYS as readonly string[]).includes(k))),
     },
     seo: { titleTemplate: row.seoTitleTemplate, description: row.seoDescription, ogImageUrl: row.ogImageUrl },

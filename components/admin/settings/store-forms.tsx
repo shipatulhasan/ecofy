@@ -73,6 +73,8 @@ export function StoreForm({ settings }: { settings: StoreSettings }) {
       contactEmail: st.contactEmail,
       contactPhone: st.contactPhone,
       address: st.address,
+      supportEmail: st.supportEmail ?? "",
+      secondaryPhone: st.secondaryPhone ?? "",
       socialLinks: Object.fromEntries(SOCIAL_KEYS.map((k) => [k, st.socialLinks[k] ?? ""])) as Record<(typeof SOCIAL_KEYS)[number], string>,
     },
     saveStoreSection,
@@ -94,6 +96,12 @@ export function StoreForm({ settings }: { settings: StoreSettings }) {
             </Field>
             <Field id="st-address" label="Store address" error={s.err("address")}>
               <input id="st-address" value={s.values.address} onChange={(e) => s.set("address", e.target.value)} className={input} aria-invalid={!!s.err("address")} />
+            </Field>
+            <Field id="st-email-2" label="Second email (optional)" hint="Shown under the contact email on the Contact page" error={s.err("supportEmail")}>
+              <input id="st-email-2" type="email" value={s.values.supportEmail} onChange={(e) => s.set("supportEmail", e.target.value)} className={input} aria-invalid={!!s.err("supportEmail")} />
+            </Field>
+            <Field id="st-phone-2" label="Second phone (optional)" hint="Shown under the contact phone on the Contact page" error={s.err("secondaryPhone")}>
+              <input id="st-phone-2" type="tel" value={s.values.secondaryPhone} onChange={(e) => s.set("secondaryPhone", e.target.value)} className={input} aria-invalid={!!s.err("secondaryPhone")} />
             </Field>
           </div>
           <fieldset className="flex flex-col gap-4">

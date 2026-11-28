@@ -1,13 +1,15 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { MAX_GUEST_WISHLIST } from "@/lib/config/cart";
+import { cookieName, legacyCookieName, readCookie } from "@/lib/cookie-names";
 
 /**
  * Signed-out visitors keep their wishlist in this httpOnly cookie as a JSON array
  * of product ids. It merges into the account on sign-in (lib/cart/merge.ts).
  * The ids are untrusted: readers check them against the DB.
  */
-export const WISHLIST_COOKIE = "ecomfy_wishlist";
+export const WISHLIST_COOKIE = cookieName("wishlist");
+export const LEGACY_WISHLIST_COOKIE = legacyCookieName("wishlist");
 const MAX_AGE = 60 * 60 * 24 * 90; // 90 days
 
 export function parseWishlistCookie(raw: string | undefined | null): string[] {
@@ -23,12 +25,13 @@ export function parseWishlistCookie(raw: string | undefined | null): string[] {
 }
 
 export async function readGuestWishlist(): Promise<string[]> {
-  return parseWishlistCookie((await cookies()).get(WISHLIST_COOKIE)?.value);
+  return parseWishlistCookie(readCookie(await cookies(), "wishlist"));
 }
 
 /** Only callable from a Server Action or Route Handler. Newest first. */
 export async function writeGuestWishlist(ids: string[]) {
   const store = await cookies();
+  store.delete(LEGACY_WISHLIST_COOKIE);
   if (ids.length === 0) {
     store.delete(WISHLIST_COOKIE);
     return;

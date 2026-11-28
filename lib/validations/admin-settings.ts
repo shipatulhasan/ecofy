@@ -19,16 +19,24 @@ const httpsUrl = z
   .refine((v) => /^https:\/\/[^\s]+$/i.test(v), "Use a full https:// link");
 const districts = z.array(z.string()).max(64).refine((ds) => ds.every(isDistrict), "Unknown district");
 
+const storeEmail = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email"));
+const bdPhone = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s()-]/g, ""))
+  .pipe(z.string().regex(/^\+?880\d{8,10}$|^0\d{9,10}$/, "Enter a Bangladesh phone number"))
+  .transform((v) => (v.startsWith("+") ? v : v.startsWith("880") ? `+${v}` : `+88${v}`));
+/** Blank (or missing) → null, else the inner schema. */
+const optional = <S extends z.ZodType<string, string>>(s: S) =>
+  z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : (v ?? null)), s.nullable());
+
 export const storeSectionSchema = z.object({
   storeName: z.string().trim().min(2, "At least 2 characters").max(60),
-  contactEmail: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
-  contactPhone: z
-    .string()
-    .trim()
-    .transform((v) => v.replace(/[\s()-]/g, ""))
-    .pipe(z.string().regex(/^\+?880\d{8,10}$|^0\d{9,10}$/, "Enter a Bangladesh phone number"))
-    .transform((v) => (v.startsWith("+") ? v : v.startsWith("880") ? `+${v}` : `+88${v}`)),
+  contactEmail: storeEmail,
+  contactPhone: bdPhone,
   address: z.string().trim().min(5, "Enter the store address").max(200),
+  supportEmail: optional(storeEmail),
+  secondaryPhone: optional(bdPhone),
   socialLinks: z.object(Object.fromEntries(SOCIAL_KEYS.map((k) => [k, z.union([z.literal(""), httpsUrl]).optional()]))).transform((o) =>
     Object.fromEntries(Object.entries(o).filter((e): e is [string, string] => typeof e[1] === "string" && e[1] !== "")),
   ),

@@ -1,4 +1,4 @@
-# Ecomfy
+# Ecofy
 
 A grocery storefront with an admin panel. Built with Next.js 16 (App Router, Cache Components), Prisma 7 + PostgreSQL, Better Auth, Tailwind v4 and shadcn/ui. Project conventions live in `CLAUDE.md`; design data lives in `designs/`.
 
@@ -14,9 +14,9 @@ pnpm dev
 
 The seed prints the demo accounts. All of them use `SEED_PASSWORD`:
 
-- `admin@ecomfy.test`
-- `dianne.russell@ecomfy.test` (has a cart and orders)
-- `arif.hossain@ecomfy.test` (email not verified)
+- `admin@ecofy.test`
+- `dianne.russell@ecofy.test` (has a cart and orders)
+- `arif.hossain@ecofy.test` (email not verified)
 
 ## Money
 

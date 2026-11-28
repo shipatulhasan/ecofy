@@ -9,7 +9,7 @@
  *   - deactivate and role changes delete the member's sessions;
  *   - remove is soft (User row stays, role → CUSTOMER);
  *   - a second Super Admin makes demoting the first one possible.
- * Needs the seed (admin@ / staff@ecomfy.test).
+ * Needs the seed (admin@ / staff@ecofy.test).
  */
 import { randomUUID } from "node:crypto";
 import { DEFAULT_STAFF_ROLE_ID, SUPER_ADMIN_ROLE_ID } from "../lib/admin/roles";
@@ -58,8 +58,8 @@ const addSession = (tx: Prisma.TransactionClient, userId: string) =>
   tx.session.create({ data: { id: randomUUID(), token: randomUUID(), userId, expiresAt: new Date(Date.now() + 86_400_000) } });
 
 async function main() {
-  const admin = await prisma.user.findUniqueOrThrow({ where: { email: "admin@ecomfy.test" }, select: { id: true } });
-  const staff = await prisma.user.findUniqueOrThrow({ where: { email: "staff@ecomfy.test" }, select: { id: true } });
+  const admin = await prisma.user.findUniqueOrThrow({ where: { email: "admin@ecofy.test" }, select: { id: true } });
+  const staff = await prisma.user.findUniqueOrThrow({ where: { email: "staff@ecofy.test" }, select: { id: true } });
   const otherAdmins = await prisma.user.count({ where: { role: "ADMIN", deactivatedAt: null, id: { not: admin.id } } });
   if (otherAdmins > 0) console.log(`(note: ${otherAdmins} other active Super Admin(s); the last-admin cases make them inactive inside the tx)`);
 

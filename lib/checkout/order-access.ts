@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth-guards";
 import { MAX_COOKIE_ORDERS, ORDERS_COOKIE } from "@/lib/config/checkout";
+import { legacyCookieName, readCookie } from "@/lib/cookie-names";
 
 /**
  * Who may see an order's success / failed page and retry its payment: its
@@ -9,14 +10,16 @@ import { MAX_COOKIE_ORDERS, ORDERS_COOKIE } from "@/lib/config/checkout";
  * httpOnly cookie). Order ids are unguessable cuids, never order numbers.
  */
 async function cookieOrderIds(): Promise<string[]> {
-  const raw = (await cookies()).get(ORDERS_COOKIE)?.value ?? "";
+  const raw = readCookie(await cookies(), "orders") ?? "";
   return raw.split(".").filter((s) => /^[a-z0-9]{20,40}$/.test(s));
 }
 
 /** Only from a Server Action / Route Handler. */
 export async function rememberOrder(orderId: string) {
   const ids = [orderId, ...(await cookieOrderIds()).filter((id) => id !== orderId)].slice(0, MAX_COOKIE_ORDERS);
-  (await cookies()).set(ORDERS_COOKIE, ids.join("."), {
+  const store = await cookies();
+  store.delete(legacyCookieName("orders"));
+  store.set(ORDERS_COOKIE, ids.join("."), {
     httpOnly: true,
     sameSite: "lax", // sent on the top-level GET back from the gateway
     secure: process.env.NODE_ENV === "production",

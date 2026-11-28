@@ -9,10 +9,14 @@
  * `Settings.usdToBdtRate` (BDT per 1 USD).
  */
 
+import { cookieName, legacyCookieName } from "@/lib/cookie-names";
+
 export const CURRENCIES = ["BDT", "USD"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 export const BASE_CURRENCY: Currency = "BDT";
-export const CURRENCY_COOKIE = "ecomfy_currency";
+export const CURRENCY_COOKIE = cookieName("currency");
+/** Pre-rename name (lib/cookie-names.ts): read as a fallback, expired on change. */
+export const LEGACY_CURRENCY_COOKIE = legacyCookieName("currency");
 /** Fallback when settings can't be read (also the seeded value). */
 export const DEFAULT_USD_RATE = 123;
 

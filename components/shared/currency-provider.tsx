@@ -2,7 +2,7 @@
 
 import { useServerInsertedHTML } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { BASE_CURRENCY, CURRENCY_COOKIE, DEFAULT_USD_RATE, formatMoney, isCurrency, type Currency } from "@/lib/money";
+import { BASE_CURRENCY, CURRENCY_COOKIE, DEFAULT_USD_RATE, formatMoney, isCurrency, LEGACY_CURRENCY_COOKIE, type Currency } from "@/lib/money";
 
 /**
  * The visitor's display currency (BDT / USD) for Client Components. The source of
@@ -30,10 +30,13 @@ function readCurrency(): Currency {
 }
 
 /** cookie → html[data-currency]. Inlined in <head> by <CurrencyInitScript>, so it runs before first paint. */
-const CURRENCY_INIT_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )${CURRENCY_COOKIE}=(BDT|USD)/);document.documentElement.setAttribute("data-currency",m?m[1]:"${BASE_CURRENCY}")}catch(e){}})()`;
+const CURRENCY_INIT_SCRIPT = `(function(){try{var c=document.cookie,m=c.match(/(?:^|; )${CURRENCY_COOKIE}=(BDT|USD)/)||c.match(/(?:^|; )${LEGACY_CURRENCY_COOKIE}=(BDT|USD)/);document.documentElement.setAttribute("data-currency",m?m[1]:"${BASE_CURRENCY}")}catch(e){}})()`;
 
 function currencyFromCookie(): Currency {
-  const m = new RegExp(`(?:^|; )${CURRENCY_COOKIE}=(BDT|USD)`).exec(document.cookie);
+  // Current name first, then the pre-rename one (lib/cookie-names.ts).
+  const m =
+    new RegExp(`(?:^|; )${CURRENCY_COOKIE}=(BDT|USD)`).exec(document.cookie) ??
+    new RegExp(`(?:^|; )${LEGACY_CURRENCY_COOKIE}=(BDT|USD)`).exec(document.cookie);
   return m && isCurrency(m[1]) ? m[1] : BASE_CURRENCY;
 }
 
@@ -71,6 +74,7 @@ export function CurrencyProvider({ rate, children }: { rate: number; children: R
   const setCurrency = useCallback((c: Currency) => {
     document.documentElement.dataset.currency = c;
     document.cookie = `${CURRENCY_COOKIE}=${c}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `${LEGACY_CURRENCY_COOKIE}=; path=/; max-age=0; samesite=lax`;
     listeners.forEach((l) => l());
   }, []);
 

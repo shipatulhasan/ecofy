@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Ecomfy
+# Ecofy
 
 Grocery e-commerce: a storefront plus an admin panel.
 Stack: Next.js 16 (App Router, Turbopack, Cache Components), TypeScript strict, Tailwind v4, shadcn/ui (Radix, Nova), Prisma 7 + PostgreSQL (Neon), Better Auth, zod 4, pnpm.

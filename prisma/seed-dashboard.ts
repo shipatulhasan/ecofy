@@ -65,7 +65,7 @@ export async function seedDashboard(
   for (let i = 0; i < 60; i++) {
     const name = `${pick(FIRST)} ${pick(LAST)}`;
     const id = randomUUID();
-    const email = `${name.toLowerCase().replace(/\s+/g, ".")}.${i + 1}@ecomfy.test`;
+    const email = `${name.toLowerCase().replace(/\s+/g, ".")}.${i + 1}@ecofy.test`;
     const phone = `01${pick(["3", "5", "6", "7", "8", "9"])}${String(int(10_000_000, 99_999_999))}`;
     // Sign-ups lean recent (growth), a few every week.
     const createdAt = new Date(now - Math.floor(DAYS * Math.sqrt(rand())) * DAY_MS - int(0, 20) * 3_600_000);

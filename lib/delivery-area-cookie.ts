@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cookieName, legacyCookieName, readCookie } from "@/lib/cookie-names";
 import { isDistrict } from "@/lib/config/districts";
 
 /**
@@ -7,13 +8,14 @@ import { isDistrict } from "@/lib/config/districts";
  * "Deliver to" line, when there's no saved address to read it from. A display
  * preference only: checkout still asks for the full address.
  */
-const COOKIE = "ecomfy_deliver_to";
+const COOKIE = cookieName("deliver_to");
+const LEGACY_COOKIE = legacyCookieName("deliver_to");
 const MAX_AGE = 60 * 60 * 24 * 365;
 
 export type DeliveryArea = { area: string; district: string };
 
 export async function readDeliveryArea(): Promise<DeliveryArea | null> {
-  const raw = (await cookies()).get(COOKIE)?.value;
+  const raw = readCookie(await cookies(), "deliver_to");
   if (!raw) return null;
   try {
     const v: unknown = JSON.parse(raw);
@@ -26,7 +28,9 @@ export async function readDeliveryArea(): Promise<DeliveryArea | null> {
 
 /** Only callable from a Server Action or Route Handler. */
 export async function writeDeliveryArea(value: DeliveryArea) {
-  (await cookies()).set(COOKIE, JSON.stringify(value), {
+  const store = await cookies();
+  store.delete(LEGACY_COOKIE);
+  store.set(COOKIE, JSON.stringify(value), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

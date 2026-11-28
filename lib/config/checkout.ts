@@ -2,6 +2,7 @@
  * Checkout rules + copy (designs/screens/web/Checkout.png, adapted for Bangladesh:
  * bKash, SSLCommerz cards / online banking, Cash on Delivery).
  */
+import { cookieName } from "@/lib/cookie-names";
 import type { PaymentMethod } from "@/lib/generated/prisma/enums";
 
 export const PAYMENT_METHODS = ["BKASH", "SSLCOMMERZ", "COD"] as const satisfies readonly PaymentMethod[];
@@ -17,7 +18,7 @@ export const paymentReference = (orderNumber: string, attempt: number) =>
   attempt <= 1 ? orderNumber : `${orderNumber}-${attempt}`;
 
 /** Guest orders the browser may view (success / failed pages), httpOnly. */
-export const ORDERS_COOKIE = "ecomfy_orders";
+export const ORDERS_COOKIE = cookieName("orders");
 export const MAX_COOKIE_ORDERS = 10;
 
 export type MethodMeta = { label: string; description: string; logo: string; logoAlt: string };
