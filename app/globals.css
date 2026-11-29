@@ -568,6 +568,17 @@ html:not([data-currency="USD"]) [data-cur="USD"] {
 }
 
 /*
+ * Vendored AccordionContent (components/ui/accordion.tsx) pins its inner div to
+ * Radix's measured px height, which is only refreshed on toggle: anything that grows
+ * afterwards (fonts, the fluid root scale, a new category list, <Activity> show) was
+ * clipped. The open/close animation runs on the outer element, so the inner one can
+ * stay auto. Unlayered so it beats the h-(…) utility.
+ */
+[data-slot="accordion-content"] > div {
+  height: auto;
+}
+
+/*
  * PDP "Descriptions" tab: product description HTML (lib/rich-text.ts allowlist).
  * Metrics from Products_Details_Description.png: 14/21 copy, one blank line between
  * paragraphs, 20 around the feature list, 34 between items, a 20 green check disc
