@@ -56,3 +56,7 @@ next-env.d.ts
 # uploaded files in dev (lib/avatars.ts → UPLOAD_DIR)
 /.data
 .CLAUDE.md
+# Playwright
+/test-results/
+/playwright-report/
+/docs

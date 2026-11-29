@@ -1,14 +1,15 @@
 "use client";
 
-import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useKeptForm } from "@/components/shared/use-kept-form";
-import { FormAlert, FormField, SubmitButton, TextInput } from "@/components/shared/form-field";
-import { StickyActionBar } from "@/components/shared/sticky-action-bar";
+import { FormAlert, FormField, TextInput } from "@/components/shared/form-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { signUpAction } from "@/lib/actions/auth";
+import { authCopy } from "@/lib/config/auth-copy";
 import { AuthSwitch } from "./auth-screen";
+import { useAuthSheetSuccess } from "./auth-sheet";
+import { AuthInlineSubmit, AuthLink, AuthStickySubmit, AuthSurfaceField } from "./auth-surface";
 import { GoogleButton } from "./google-button";
 import { PasswordInput } from "./password-input";
 import { PasswordStrength } from "./password-strength";
@@ -23,27 +24,44 @@ const FORM_ID = "sign-up-form";
  */
 export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
   return (
-    <Suspense fallback={<SignUpFormView googleEnabled={googleEnabled} callbackUrl="/account" />}>
+    <Suspense fallback={<SignUpFormView googleEnabled={googleEnabled} callbackUrl="/account" explicitCallback={false} />}>
       <SignUpFormFromUrl googleEnabled={googleEnabled} />
     </Suspense>
   );
 }
 
 function SignUpFormFromUrl({ googleEnabled }: { googleEnabled: boolean }) {
-  const { callbackUrl } = useAuthParams();
-  return <SignUpFormView googleEnabled={googleEnabled} callbackUrl={callbackUrl} />;
+  const { callbackUrl, params } = useAuthParams();
+  return <SignUpFormView googleEnabled={googleEnabled} callbackUrl={callbackUrl} explicitCallback={params.has("callbackUrl")} />;
 }
 
-function SignUpFormView({ googleEnabled, callbackUrl }: { googleEnabled: boolean; callbackUrl: string }) {
-  const { pending, onSubmit, errors, formError } = useKeptForm(signUpAction);
+function SignUpFormView({
+  googleEnabled,
+  callbackUrl,
+  explicitCallback,
+}: {
+  googleEnabled: boolean;
+  callbackUrl: string;
+  /** The URL had ?callbackUrl: the sheet goes there after signing up, else it stays put. */
+  explicitCallback: boolean;
+}) {
+  const { state, pending, onSubmit, errors, formError } = useKeptForm(signUpAction);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const finish = useAuthSheetSuccess();
+
+  // Sheet only (the page action redirects): close in place.
+  useEffect(() => {
+    if (!finish || !state?.ok) return;
+    finish({ message: authCopy.signedUp, redirectTo: explicitCallback ? (state.data.redirectTo ?? callbackUrl) : null });
+  }, [state, finish, explicitCallback, callbackUrl]);
 
   return (
     <>
       <form id={FORM_ID} onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
         {formError && <FormAlert tone="error">{formError}</FormAlert>}
         <input type="hidden" name="callbackUrl" value={callbackUrl} />
+        <AuthSurfaceField />
         <FormField label="Email" htmlFor="signup-email" hideLabel error={errors?.email?.[0]} errorId="signup-email-error">
           <TextInput
             id="signup-email"
@@ -115,21 +133,19 @@ function SignUpFormView({ googleEnabled, callbackUrl }: { googleEnabled: boolean
             </p>
           )}
         </div>
-        <SubmitButton pending={pending} pendingLabel="Creating account…" className="mt-2 hidden w-full laptop:inline-flex">
+        <AuthInlineSubmit pending={pending} pendingLabel="Creating account…">
           Create Account
-        </SubmitButton>
+        </AuthInlineSubmit>
       </form>
       {googleEnabled && <GoogleButton callbackUrl={callbackUrl} className="mt-4" />}
       <AuthSwitch prompt="Already have account">
-        <Link href={withCallback("/sign-in", callbackUrl)} className="hover:text-primary">
+        <AuthLink href={withCallback("/sign-in", callbackUrl)} className="hover:text-primary">
           Login
-        </Link>
+        </AuthLink>
       </AuthSwitch>
-      <StickyActionBar>
-        <SubmitButton form={FORM_ID} pending={pending} pendingLabel="Creating account…" className="w-full">
-          Create Account
-        </SubmitButton>
-      </StickyActionBar>
+      <AuthStickySubmit formId={FORM_ID} pending={pending} pendingLabel="Creating account…">
+        Create Account
+      </AuthStickySubmit>
     </>
   );
 }

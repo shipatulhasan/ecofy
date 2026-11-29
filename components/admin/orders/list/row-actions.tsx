@@ -4,16 +4,7 @@ import { BanIcon, CheckCircle2Icon, EllipsisIcon, EyeIcon, PackageCheckIcon, Pri
 import Link from "next/link";
 import { useState } from "react";
 import { BottomSheet } from "@/components/shared/bottom-sheet";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { changeOrderStatus } from "@/lib/actions/admin-orders";
 import { adminOrderHref, orderRef } from "@/lib/admin/orders/params";
@@ -189,32 +180,17 @@ export function ReturnDialog({
   number: number;
   onConfirm: () => Promise<boolean>;
 }) {
-  const [busy, setBusy] = useState(false);
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Mark order {orderRef(number)} returned?</AlertDialogTitle>
-          <AlertDialogDescription>
-            The items go back into stock. If the customer paid, record the refund on the order afterwards.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>Keep as is</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={busy}
-            onClick={async (e) => {
-              e.preventDefault();
-              setBusy(true);
-              const ok = await onConfirm();
-              setBusy(false);
-              if (ok) onOpenChange(false);
-            }}
-          >
-            {busy ? "Saving…" : "Mark returned"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Mark order ${orderRef(number)} returned?`}
+      description="The items go back into stock. If the customer paid, record the refund on the order afterwards."
+      tone="default"
+      cancelLabel="Keep as is"
+      confirmLabel="Mark returned"
+      pendingLabel="Saving…"
+      onConfirm={onConfirm}
+    />
   );
 }

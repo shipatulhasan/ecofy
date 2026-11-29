@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -230,6 +231,14 @@ export function CheckoutForm({
           summary={addrSummary}
           onEdit={() => setStep("address")}
         >
+          {!signedIn && (
+            <p className="mb-4 flex items-center gap-1 text-copy text-text-subtle laptop:hidden">
+              {checkoutCopy.haveAccount}
+              <Link href="/sign-in?callbackUrl=%2Fcheckout" className="tap-target flex items-center font-medium text-primary-strong">
+                {checkoutCopy.signIn}
+              </Link>
+            </p>
+          )}
           <h2 className="mb-5 hidden text-h2 font-medium text-foreground laptop:block">{checkoutCopy.billingTitle}</h2>
           <AddressFields section="billing" value={billing} onChange={(f, v) => updateAddress("billing", f, v)} errors={errors} />
 

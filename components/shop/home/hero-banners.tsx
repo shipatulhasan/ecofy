@@ -140,7 +140,7 @@ function SideBanner({ banner }: { banner: HeroSide }) {
           className={cn(
             "group/cta tap-target mt-auto inline-flex items-center gap-1.5 self-start text-[0.8125rem] font-semibold laptop:gap-3 laptop:text-lead",
             dark
-              ? "text-brand-light laptop:mt-6 laptop:self-center laptop:text-primary laptop:hover:text-primary-foreground"
+              ? "text-slate-50 laptop:mt-6 laptop:self-center laptop:hover:text-primary-foreground"
               : "text-primary-strong laptop:mt-0 laptop:text-primary laptop:hover:text-brand-dark",
           )}
         >

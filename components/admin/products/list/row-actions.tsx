@@ -5,16 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BottomSheet } from "@/components/shared/bottom-sheet";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { bulkSetStatus, deleteProducts, duplicateProduct } from "@/lib/actions/admin-products";
 import type { AdminProductRow } from "@/lib/queries/admin/products";
@@ -201,6 +192,8 @@ export const deletedMessage = (d: { archived: number; deleted: number }) =>
   [d.deleted && `Deleted ${d.deleted}`, d.archived && `${d.archived} kept for past orders (hidden)`].filter(Boolean).join(" · ") || "Nothing to delete";
 
 /** Confirm delete: products on past orders are hidden (soft delete), the rest removed for good. */
+const PLURAL = { product: "products", media: "images", post: "posts", comment: "comments" } as const;
+
 export function DeleteDialog({
   open,
   onOpenChange,
@@ -212,38 +205,26 @@ export function DeleteDialog({
   onOpenChange: (open: boolean) => void;
   names: string[];
   onConfirm: () => Promise<boolean>;
-  kind?: "product" | "media";
+  kind?: "product" | "media" | "post" | "comment";
 }) {
-  const [busy, setBusy] = useState(false);
   const many = names.length > 1;
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{many ? `Delete ${names.length} ${kind === "media" ? "images" : "products"}?` : `Delete “${names[0]}”?`}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {kind === "media"
-              ? "The file is removed from storage for good. Images used by a product can't be deleted."
-              : `${many ? "They leave" : "It leaves"} the store and this list. Products that appear on past orders are kept hidden so those orders stay intact; the rest are deleted for good. This can’t be undone here.`}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            disabled={busy}
-            onClick={async (e) => {
-              e.preventDefault();
-              setBusy(true);
-              const ok = await onConfirm();
-              setBusy(false);
-              if (ok) onOpenChange(false);
-            }}
-          >
-            {busy ? "Deleting…" : "Delete"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={many ? `Delete ${names.length} ${PLURAL[kind]}?` : `Delete “${names[0]}”?`}
+      description={
+        kind === "media"
+          ? "The file is removed from storage for good. Images used by a product can't be deleted."
+          : kind === "post"
+            ? `${many ? "They are" : "It is"} removed from the blog for good, with ${many ? "their" : "its"} comments. This can’t be undone.`
+            : kind === "comment"
+              ? `${many ? "They are" : "It is"} deleted for good, with any replies. To hide a comment but keep it, mark it as spam instead.`
+              : `${many ? "They leave" : "It leaves"} the store and this list. Products that appear on past orders are kept hidden so those orders stay intact; the rest are deleted for good. This can’t be undone here.`
+      }
+      confirmLabel="Delete"
+      pendingLabel="Deleting…"
+      onConfirm={onConfirm}
+    />
   );
 }

@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 /* Color, radius, shadow and layout tokens — generated from designs/tokens.json (`pnpm tokens`). */
 @import "./theme.css";
+/* Playwright specs hold CSS-like selectors, not classes. */
+@source not "../e2e";
 
 /* No dark design exists yet; the variant is kept so shadcn components compile. */
 @custom-variant dark (&:is(.dark *));
@@ -64,31 +66,42 @@
     --app-header-h: 0px;
   }
 }
+/*
+ * Page-level :has() rules must skip HIDDEN routes. With Cache Components, Next keeps
+ * up to 3 visited routes in the DOM inside a hidden <Activity>; React hides their
+ * top nodes with an inline `display: none !important`. A bare `:has([data-app-header])`
+ * still matched the Shop header after leaving /shop, which hid the site header on
+ * Home (and every page that uses it). Every rule keyed on something a PAGE renders
+ * (data-app-header, data-app-screen, sticky-action-bar) adds
+ * `:not([style*="display: none"], [style*="display: none"] *)`. Layout-level slots
+ * (bottom-nav, mini-cart-bar, header-search) are never inside a hidden route.
+ */
 /* Screens with their own app header (`data-app-header`, the Shop listing: listing/app-header.tsx)
    replace the site header below laptop. 3.75rem bar + 2.875rem chips + 3.25rem toolbar + 2 hairlines.
    Scoped below laptop (64rem) for the same minifier reason as the app-screen rule below. */
-:root:has([data-app-header]) {
+:root:has([data-app-header]:not([style*="display: none"], [style*="display: none"] *)) {
   --app-header-h: calc(9.875rem + 2px + env(safe-area-inset-top));
   @variant laptop {
     --app-header-h: 0px;
   }
 }
 /* Blog list app header (blog/blog-app-header.tsx): 3.75rem bar + 2.875rem category chips + 1 hairline. */
-:root:has([data-app-header="blog"]) {
+:root:has([data-app-header="blog"]:not([style*="display: none"], [style*="display: none"] *)) {
   --app-header-h: calc(6.625rem + 1px + env(safe-area-inset-top));
   @variant laptop {
     --app-header-h: 0px;
   }
 }
-/* Single post app header (blog/post/post-app-header.tsx): 3.75rem bar + 1 hairline. */
-:root:has([data-app-header="post"]) {
+/* Single post app header (blog/post/post-app-header.tsx) and the "page" header every
+   other screen uses (mobile/page-app-header.tsx): 3.75rem bar + 1 hairline. */
+:root:has(:is([data-app-header="post"], [data-app-header="page"]):not([style*="display: none"], [style*="display: none"] *)) {
   --app-header-h: calc(3.75rem + 1px + env(safe-area-inset-top));
   @variant laptop {
     --app-header-h: 0px;
   }
 }
 @media (width < 64rem) {
-  :root:has([data-app-header]) [data-slot="site-header"] {
+  :root:has([data-app-header]:not([style*="display: none"], [style*="display: none"] *)) [data-slot="site-header"] {
     display: none;
   }
 }
@@ -109,7 +122,7 @@
     --app-mini-cart: 0px;
   }
 }
-:root:has([data-slot="sticky-action-bar"]) {
+:root:has([data-slot="sticky-action-bar"]:not([style*="display: none"], [style*="display: none"] *)) {
   --app-mini-cart: 0px;
   & [data-slot="mini-cart-bar"] {
     display: none;
@@ -142,7 +155,7 @@
    into the keyboard rule's :is() list, whose specificity beat the revert, so the
    footer vanished on account pages at every width. */
 @media (width < 64rem) {
-  :root:has([data-app-screen]) :is([data-slot="newsletter-band"], [data-slot="site-footer"]) {
+  :root:has([data-app-screen]:not([style*="display: none"], [style*="display: none"] *)) :is([data-slot="newsletter-band"], [data-slot="site-footer"]) {
     display: none;
   }
 }

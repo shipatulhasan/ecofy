@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Container } from "@/components/shared/container";
 import { PageTransition } from "@/components/shared/page-transition";
+import { PageAppHeader } from "@/components/shop/mobile/page-app-header";
 import { Rail, RailItem } from "@/components/shared/rail";
 import { StatusLink, StatusPage } from "@/components/shared/status-page";
 import { SearchField } from "@/components/shop/search/search-field";
@@ -44,6 +45,7 @@ export async function notFoundMetadata(): Promise<Metadata> {
 export function NotFoundView({ extras = true }: { extras?: boolean }) {
   return (
     <PageTransition>
+      {extras && <PageAppHeader title="Page not found" />}
       <PageHero
         laptopOnly
         crumbs={[{ label: shopContent.crumbs.home, href: "/" }, { label: t.crumb }]}

@@ -3,16 +3,7 @@
 import { Trash2Icon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { ResponsiveModal } from "@/components/shared/responsive-modal";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/actions/result";
 import type { AdminCategoryRow, ParentOption } from "@/lib/admin/categories/params";
@@ -124,27 +115,18 @@ export function CategoryDialog({
         ) : null}
       </ResponsiveModal>
 
-      <AlertDialog open={confirm} onOpenChange={setConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Discard changes?</AlertDialogTitle>
-            <AlertDialogDescription>You have unsaved changes to this category. They’ll be lost if you close it.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                setConfirm(false);
-                setDirty(false);
-                onClose();
-              }}
-            >
-              Discard
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        title="Discard changes?"
+        description="You have unsaved changes to this category. They’ll be lost if you close it."
+        cancelLabel="Keep editing"
+        confirmLabel="Discard"
+        onConfirm={() => {
+          setDirty(false);
+          onClose();
+        }}
+      />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageTransition } from "@/components/shared/page-transition";
 import { AuthScreen } from "@/components/shop/auth/auth-screen";
+import { authCopy } from "@/lib/config/auth-copy";
 import { SignUpForm } from "@/components/shop/auth/sign-up-form";
 import { googleEnabled } from "@/lib/config/auth";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Create Account" };
 export default function SignUpPage() {
   return (
     <PageTransition>
-      <AuthScreen crumb="Create Account" title="Create Account" subtitle="Save your cart and wishlist, and track every order.">
+      <AuthScreen crumb={authCopy.signUp.crumb} title={authCopy.signUp.title} subtitle={authCopy.signUp.subtitle}>
         <SignUpForm googleEnabled={googleEnabled} />
       </AuthScreen>
     </PageTransition>

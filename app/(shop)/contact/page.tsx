@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/shared/container";
 import { PageTransition } from "@/components/shared/page-transition";
+import { PageAppHeader } from "@/components/shop/mobile/page-app-header";
 import { ContactForm } from "@/components/shop/contact/contact-form";
 import { ContactInfoCard } from "@/components/shop/contact/contact-info-card";
 import { StoreMap } from "@/components/shop/contact/store-map";
@@ -26,7 +27,8 @@ export default async function ContactPage() {
   const { store } = await getStoreSettings();
   return (
     <PageTransition>
-      <PageHero crumbs={crumbs} jsonLd={breadcrumbJsonLd(crumbs, absoluteUrl)} />
+      <PageAppHeader title="Contact us" />
+      <PageHero crumbs={crumbs} jsonLd={breadcrumbJsonLd(crumbs, absoluteUrl)} laptopOnly />
       <Container className="grid gap-4 py-section tablet:gap-6 laptop:grid-cols-[19.5rem_1fr] laptop:py-20">
         <ContactInfoCard store={store} />
         <section

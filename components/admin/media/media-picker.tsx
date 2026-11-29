@@ -18,10 +18,15 @@ export function MediaPicker({
   trigger,
   attached,
   onPick,
+  description = "Choose images to add to this product.",
+  single = false,
 }: {
   trigger: React.ReactElement;
   attached: Set<string>;
   onPick: (items: MediaItem[]) => void;
+  description?: string;
+  /** One image only (blog cover): picking another replaces the choice. */
+  single?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -46,8 +51,8 @@ export function MediaPicker({
 
   const toggle = (m: MediaItem) =>
     setPicked((p) => {
-      const next = new Map(p);
-      if (next.has(m.id)) next.delete(m.id);
+      const next = new Map(single ? [] : p);
+      if (p.has(m.id)) next.delete(m.id);
       else next.set(m.id, m);
       return next;
     });
@@ -60,7 +65,7 @@ export function MediaPicker({
         if (!o) setPicked(new Map());
       }}
       title="Media library"
-      description="Choose images to add to this product."
+      description={description}
       sideClassName="w-full tablet:max-w-160"
       trigger={trigger}
       footer={

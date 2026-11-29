@@ -32,6 +32,8 @@ export const PERMISSIONS = [
   "payments:read", // admin Transactions (STAFF sees masked customer contact)
   "payments:reconcile", // "Verify with gateway"
   "payments:export", // Transactions CSV
+  "blog:read", // admin Blog: posts + comments (read-only)
+  "blog:write", // create / edit / publish / delete posts, moderate comments
   "settings:write", // Super Admin only
   "users:manage", // Super Admin only
 ] as const;
@@ -65,7 +67,7 @@ export const MATRIX_ACTIONS: { key: MatrixAction; label: string }[] = [
 export const PERMISSION_MODULES: {
   key: string;
   label: string;
-  icon: "dashboard" | "products" | "orders" | "customers" | "coupons" | "categories" | "transactions";
+  icon: "dashboard" | "products" | "orders" | "customers" | "coupons" | "categories" | "transactions" | "blog";
   cells: Record<MatrixAction, Permission | null>;
 }[] = [
   { key: "dashboard", label: "Dashboard", icon: "dashboard", cells: { view: "dashboard:read", create: null, edit: null, delete: null } },
@@ -90,6 +92,8 @@ export const PERMISSION_MODULES: {
     cells: { view: "categories:read", create: "categories:create", edit: "categories:update", delete: "categories:delete" },
   },
   { key: "transactions", label: "Transaction", icon: "transactions", cells: { view: "payments:read", create: null, edit: "payments:reconcile", delete: null } },
+  // One write permission covers create / edit / publish / delete and comment moderation.
+  { key: "blog", label: "Blog", icon: "blog", cells: { view: "blog:read", create: null, edit: "blog:write", delete: null } },
 ];
 
 /** Assignable permissions outside the matrix (shown under it). */

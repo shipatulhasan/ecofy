@@ -1,12 +1,12 @@
 import { SearchIcon, TagsIcon } from "lucide-react";
 import Link from "next/link";
+import { AppBackButton } from "@/components/shared/app-back-button";
 import { Rail, RailItem } from "@/components/shared/rail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { blogHref, type BlogFilters } from "@/lib/blog-params";
 import { blogContent } from "@/lib/config/blog";
 import { getBlogPage, getBlogSidebar } from "@/lib/queries/blog";
 import { cn } from "@/lib/utils";
-import { BackButton } from "../listing/app-header-client";
 import { BlogHeaderSheet } from "./blog-header-sheet";
 import { BlogSearchForm, TagPills } from "./blog-sidebar";
 
@@ -33,7 +33,7 @@ export async function BlogAppHeader({ filters }: { filters: BlogFilters }) {
   return (
     <Frame>
       <div className="flex h-15 items-center gap-1 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))]">
-        <BackButton />
+        <AppBackButton />
         <div className="flex min-w-0 flex-1 flex-col leading-tight">
           <h1 className="truncate text-lg font-semibold text-foreground">{blogContent.title}</h1>
           <p className="truncate text-[0.6875rem] text-text-subtle" aria-live="polite">
@@ -89,7 +89,7 @@ export function BlogAppHeaderSkeleton() {
   return (
     <Frame>
       <div className="flex h-15 items-center gap-1 pr-2 pl-2">
-        <BackButton />
+        <AppBackButton />
         <span role="status" aria-label="Loading" className="flex flex-1 flex-col gap-1.5">
           <Skeleton className="h-5 w-16" />
           <Skeleton className="h-3 w-24" />

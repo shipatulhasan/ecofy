@@ -1,6 +1,6 @@
 "use client";
 
-import { BlendIcon, CreditCardIcon, HouseIcon, type LucideIcon, PackageSearchIcon, ShoppingCartIcon, TicketIcon, UsersIcon } from "lucide-react";
+import { BlendIcon, CreditCardIcon, HouseIcon, type LucideIcon, NewspaperIcon, PackageSearchIcon, ShoppingCartIcon, TicketIcon, UsersIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ const MODULE_ICONS: Record<(typeof PERMISSION_MODULES)[number]["icon"], LucideIc
   coupons: TicketIcon,
   categories: BlendIcon,
   transactions: CreditCardIcon,
+  blog: NewspaperIcon,
 };
 
 /**

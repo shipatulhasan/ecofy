@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Lato, Poppins } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { ConfirmDialogHost } from "@/components/shared/confirm-dialog";
 import { CurrencyInitScript } from "@/components/shared/currency-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { appColors, appIcons, appName } from "@/lib/config/pwa";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <TooltipProvider>{children}</TooltipProvider>
         {/* Light only until a dark design exists. */}
         <Toaster theme="light" />
+        <ConfirmDialogHost />
       </body>
     </html>
   );

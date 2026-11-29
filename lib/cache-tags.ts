@@ -25,4 +25,6 @@ export const CacheTags = {
   post: (slug: string) => `post:${slug}`,
   /** Approved comments of one post (moderation expires it). */
   postComments: (postId: string) => `post-comments:${postId}`,
+  /** Admin comment moderation (pending badge, Comments list). New comments and moderation expire it. */
+  commentQueue: "comment-queue",
 } as const;

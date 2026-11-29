@@ -1,4 +1,5 @@
 import { Container } from "@/components/shared/container";
+import { PageAppHeader } from "@/components/shop/mobile/page-app-header";
 import { PageHero } from "@/components/shop/page-hero";
 
 /**
@@ -8,9 +9,12 @@ import { PageHero } from "@/components/shop/page-hero";
  *   then a 520 design-px card (24 padding, 32 bottom), 80 above and below.
  * - Tablet: the same card, centered, without the band.
  * - Mobile: a full-screen app form, no card chrome, with a short subtitle under
- *   the title. The primary button sits in a StickyActionBar (each form). The tab
- *   bar, newsletter band and footer are hidden below laptop on these screens
- *   (`data-app-screen="focus"`, app/globals.css and bottom-nav HIDDEN_ON).
+ *   the title, under the "page" app header (back: history, else the parent route;
+ *   so a typed / refreshed / shared /sign-in is never a dead end). The primary
+ *   button sits in a StickyActionBar (each form) above the tab bar, which stays.
+ *   Newsletter band and footer are hidden below laptop (`data-app-screen="focus"`).
+ * - Soft navigations open the same forms in the bottom sheet instead
+ *   (auth-sheet.tsx, app/(shop)/@modal/(auth-sheet)).
  */
 export function AuthScreen({
   crumb,
@@ -25,6 +29,7 @@ export function AuthScreen({
 }) {
   return (
     <div data-app-screen="focus">
+      <PageAppHeader title={title} />
       <PageHero
         laptopOnly
         crumbs={[{ label: "Home", href: "/" }, { label: "Account", href: "/account" }, { label: crumb }]}

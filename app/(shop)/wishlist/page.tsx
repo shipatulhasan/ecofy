@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Container } from "@/components/shared/container";
 import { PageTransition } from "@/components/shared/page-transition";
+import { PageAppHeader } from "@/components/shop/mobile/page-app-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHero, type Crumb } from "@/components/shop/page-hero";
 import { WishlistView } from "@/components/shop/wishlist/wishlist-view";
@@ -23,7 +24,8 @@ const crumbs: Crumb[] = [{ label: "Home", href: "/" }, { label: wishlistCopy.cru
 export default function WishlistPage() {
   return (
     <PageTransition>
-      <PageHero crumbs={crumbs} />
+      <PageAppHeader title={wishlistCopy.pageTitle} />
+      <PageHero crumbs={crumbs} laptopOnly />
       <Container className="pt-6 pb-section tablet:pt-8 laptop:pt-10 laptop:pb-20">
         <h1 className="text-center text-h2 text-foreground">{wishlistCopy.pageTitle}</h1>
         <div className="mt-6 tablet:mt-8">

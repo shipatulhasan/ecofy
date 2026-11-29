@@ -1,5 +1,6 @@
 import { SearchIcon } from "lucide-react";
 import Link from "next/link";
+import { AppBackButton } from "@/components/shared/app-back-button";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,7 +10,7 @@ import { getCategoryBySlug, getShopProducts } from "@/lib/queries/products";
 import { readShopView } from "@/lib/shop-view-cookie";
 import { parseShopParams } from "@/lib/validations/shop";
 import { WishlistLink } from "../header-client";
-import { BackButton, CategoryChips } from "./app-header-client";
+import { CategoryChips } from "./app-header-client";
 import { FilterPanel } from "./filter-panel";
 import { FilterSheet } from "./filter-sheet";
 import { FilterPanelSkeleton } from "./skeletons";
@@ -37,7 +38,7 @@ export function ShopAppHeader({ searchParams }: { searchParams: SearchParams }) 
       className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top)] [view-transition-name:shop-app-header] laptop:hidden"
     >
       <div className="flex h-15 items-center gap-1 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))]">
-        <BackButton />
+        <AppBackButton />
         <div className="flex min-w-0 flex-1 flex-col leading-tight">
           <Suspense fallback={<TitleSkeleton />}>
             <Title searchParams={searchParams} />

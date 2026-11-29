@@ -4,6 +4,9 @@ import {
   CreditCardIcon,
   HouseIcon,
   ImageIcon,
+  MessagesSquareIcon,
+  NewspaperIcon,
+  SquarePenIcon,
   LockKeyholeIcon,
   type LucideIcon,
   PackageSearchIcon,
@@ -23,7 +26,7 @@ import { can, type Permission } from "@/lib/auth/permissions";
  * Plain data + icon components: imported by client leaves directly (icons can't be
  * passed as props across the server/client boundary).
  */
-export type AdminBadgeKey = "pendingOrders" | "paymentsAttention";
+export type AdminBadgeKey = "pendingOrders" | "paymentsAttention" | "pendingComments";
 
 export type AdminNavItem = {
   label: string;
@@ -58,6 +61,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: "Add Products", href: "/admin/products/new", icon: CirclePlusIcon, permission: "products:create", exact: true },
       { label: "Product Media", href: "/admin/media", icon: ImageIcon, permission: "products:update" },
       { label: "Product List", href: "/admin/products", icon: PackageSearchIcon, permission: "products:read" },
+    ],
+  },
+  {
+    label: "Blog",
+    items: [
+      { label: "Add Post", href: "/admin/blog/new", icon: SquarePenIcon, permission: "blog:write", exact: true },
+      { label: "Blog Posts", href: "/admin/blog", icon: NewspaperIcon, permission: "blog:read" },
+      { label: "Comments", href: "/admin/blog/comments", icon: MessagesSquareIcon, permission: "blog:read", badge: "pendingComments" },
     ],
   },
   {

@@ -1,6 +1,8 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
+import { CacheTags } from "@/lib/cache-tags";
 import { prisma } from "@/lib/db";
 import { getBlogPage, getPostComments } from "@/lib/queries/blog";
 import { clientIp, consume } from "@/lib/rate-limit";
@@ -14,7 +16,7 @@ import { runAction } from "./safe-action";
  * Public blog actions (no session): Load more (list + comments) and guest comments.
  * Comments are rate limited per IP, carry a honeypot and a signed time-to-submit
  * token (lib/forms/time-token.ts), and are stored PENDING until a moderator
- * approves them, so nothing here expires a cache tag.
+ * approves them, so only the admin moderation queue (`comment-queue`) is expired.
  */
 
 const COMMENT_LIMIT = { window: 600, max: 5 }; // 5 comments per IP per 10 minutes
@@ -83,6 +85,7 @@ export async function submitComment(_prev: ActionResult<{ message: string }> | n
         userAgent,
       },
     });
+    updateTag(CacheTags.commentQueue); // admin "Comments" badge
     return { message: COMMENT_PENDING_MESSAGE };
   });
 }

@@ -11,6 +11,9 @@
  *     hairlines) are allowed.
  *  6. No w-screen / 100vw in classes — use w-full / 100% (100vw includes the scrollbar
  *     and causes horizontal scroll). `sizes` strings aren't classes, so they're fine.
+ *  7. No native browser dialogs (window.confirm / prompt / alert): confirmations and
+ *     deletes use ConfirmDialog / confirmDialog() (components/shared/confirm-dialog.tsx),
+ *     which is also the only place that may import components/ui/alert-dialog.
  *
  * Vendored shadcn code (components/ui) and hooks/use-mobile.ts (used only by the shadcn
  * Sidebar) are exempt from rules 2–6. Generated files are skipped.
@@ -72,6 +75,18 @@ const rules: Rule[] = [
     appliesTo: (rel) => !vendored(rel) && /\.(tsx?|jsx?)$/.test(rel),
     hint: "use w-full / 100% — 100vw includes the scrollbar and scrolls the page sideways",
   },
+  {
+    name: "native dialog",
+    re: /\b(?:window\.)?(?:confirm|prompt|alert)\((?!\s*\{)/g,
+    appliesTo: (rel) => !vendored(rel) && /\.(tsx?|jsx?)$/.test(rel),
+    hint: "use ConfirmDialog / await confirmDialog({...}) from components/shared/confirm-dialog.tsx",
+  },
+  {
+    name: "raw alert-dialog",
+    re: /@\/components\/ui\/alert-dialog/g,
+    appliesTo: (rel) => !vendored(rel) && rel !== "components/shared/confirm-dialog.tsx" && /\.(tsx?|jsx?)$/.test(rel),
+    hint: "use ConfirmDialog (components/shared/confirm-dialog.tsx) so every confirmation looks and behaves the same",
+  },
 ];
 
 const hits: string[] = [];
@@ -109,4 +124,4 @@ if (hits.length) {
   console.error(`✖ Design rule violations:\n${hits.join("\n")}`);
   process.exit(1);
 }
-console.log("✔ Design rules OK (tokens only, tablet/laptop/desktop breakpoints, rem lengths, CSS-only layout, no spinners).");
+console.log("✔ Design rules OK (tokens only, tablet/laptop/desktop breakpoints, rem lengths, CSS-only layout, no spinners, no native dialogs).");

@@ -6,16 +6,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { BottomSheet } from "@/components/shared/bottom-sheet";
 import { ResponsiveModal } from "@/components/shared/responsive-modal";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -38,18 +29,25 @@ function useMemberActions(row: Row) {
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [roleOpen, setRoleOpen] = useState(false);
 
+  // Resolves when the action settles, so the confirm modal can stay busy until then.
   const run = <T,>(fn: () => Promise<ActionResult<T>>, done: string) =>
-    start(async () => {
-      const res = await fn();
-      setConfirm(null);
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      setRoleOpen(false);
-      toast.success(done);
-      router.refresh();
-    });
+    new Promise<void>((resolve) =>
+      start(async () => {
+        try {
+          const res = await fn();
+          setConfirm(null);
+          if (!res.ok) {
+            toast.error(res.error);
+            return;
+          }
+          setRoleOpen(false);
+          toast.success(done);
+          router.refresh();
+        } finally {
+          resolve();
+        }
+      }),
+    );
 
   const isMember = row.kind === "member";
   return {
@@ -194,29 +192,18 @@ function Dialogs({ a, roles }: { a: Actions; roles: { id: string; name: string }
   const onConfirm = a.confirm === "deactivate" ? a.deactivate : a.confirm === "remove" ? a.remove : a.revoke;
   return (
     <>
-      <AlertDialog open={!!a.confirm} onOpenChange={(o) => !o && a.setConfirm(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{copy?.title}</AlertDialogTitle>
-            <AlertDialogDescription>
-              <strong className="text-foreground">{a.row.name || a.row.email}</strong> · {copy?.body}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={a.pending}
-              onClick={(e) => {
-                e.preventDefault(); // keep it open until the action settles
-                onConfirm();
-              }}
-            >
-              {a.pending ? "Working…" : copy?.action}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={!!a.confirm}
+        onOpenChange={(o) => !o && a.setConfirm(null)}
+        title={copy?.title}
+        description={
+          <>
+            <strong className="text-foreground">{a.row.name || a.row.email}</strong> · {copy?.body}
+          </>
+        }
+        confirmLabel={copy?.action}
+        onConfirm={onConfirm}
+      />
       {a.row.kind === "member" && <RoleDialog a={a} roles={roles} current={a.row.staffRoleId} />}
     </>
   );

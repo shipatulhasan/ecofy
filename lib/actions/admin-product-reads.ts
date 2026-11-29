@@ -15,7 +15,8 @@ import { runAdminAction } from "./safe-action";
 const browseSchema = z.object({ q: z.string().max(100).default(""), page: z.number().int().min(1).max(1000).default(1) });
 
 export async function browseMedia(input: unknown): Promise<ActionResult<{ items: MediaItem[]; pages: number }>> {
-  return runAdminAction("products:read", browseSchema, input, async ({ q, page }) => {
+  // Product form "Browse", and the blog editor's cover / inline images.
+  return runAdminAction(["products:read", "blog:write"], browseSchema, input, async ({ q, page }) => {
     const r = await listMedia({ q, used: null, page });
     return { items: r.items, pages: r.pages };
   });

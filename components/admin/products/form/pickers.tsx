@@ -7,6 +7,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createCategoryInline } from "@/lib/actions/admin-products";
+import type { ActionResult } from "@/lib/actions/result";
 import { cn } from "@/lib/utils";
 
 /** Add Products.png dropdown look: 48 high, white, soft shadow, ▼ on the right. */
@@ -26,6 +27,8 @@ export function CategoryPicker({
   invalid,
   describedBy,
   disabled,
+  create = createCategoryInline,
+  placeholder = "Select your product",
 }: {
   id: string;
   value: string;
@@ -36,6 +39,9 @@ export function CategoryPicker({
   invalid?: boolean;
   describedBy?: string;
   disabled?: boolean;
+  /** Inline create action (product categories by default; the blog passes its own). */
+  create?: (input: { name: string }) => Promise<ActionResult<Category>>;
+  placeholder?: string;
 }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
@@ -43,7 +49,7 @@ export function CategoryPicker({
 
   const add = () =>
     start(async () => {
-      const res = await createCategoryInline({ name });
+      const res = await create({ name });
       if (!res.ok) return void toast.error(res.fieldErrors?.name?.[0] ?? res.error);
       onCategoryAdded(res.data);
       onChange(res.data.id);
@@ -56,7 +62,7 @@ export function CategoryPicker({
     <div className="flex flex-col gap-2">
       <Select value={value || undefined} onValueChange={onChange} disabled={disabled}>
         <SelectTrigger id={id} aria-invalid={invalid || undefined} aria-describedby={describedBy} className={cn(dropdownClass, "data-[size=default]:h-12")}>
-          <SelectValue placeholder="Select your product" />
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent position="popper" className="max-h-72">
           {categories.map((c) => (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageTransition } from "@/components/shared/page-transition";
 import { AuthScreen } from "@/components/shop/auth/auth-screen";
+import { authCopy } from "@/lib/config/auth-copy";
 import { SignInForm } from "@/components/shop/auth/sign-in-form";
 import { googleEnabled } from "@/lib/config/auth";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Sign In" };
 export default function SignInPage() {
   return (
     <PageTransition>
-      <AuthScreen crumb="Login" title="Sign In" subtitle="Welcome back! Sign in to see your orders and checkout faster.">
+      <AuthScreen crumb={authCopy.signIn.crumb} title={authCopy.signIn.title} subtitle={authCopy.signIn.subtitle}>
         <SignInForm googleEnabled={googleEnabled} />
       </AuthScreen>
     </PageTransition>

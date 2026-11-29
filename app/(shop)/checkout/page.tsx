@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Container } from "@/components/shared/container";
 import { PageTransition } from "@/components/shared/page-transition";
+import { PageAppHeader } from "@/components/shop/mobile/page-app-header";
 import type { AddressState } from "@/components/shop/checkout/address-fields";
 import { CheckoutForm } from "@/components/shop/checkout/checkout-form";
 import { CheckoutSkeleton } from "@/components/shop/checkout/checkout-skeleton";
@@ -35,7 +36,8 @@ const crumbs: Crumb[] = [
 export default function CheckoutPage() {
   return (
     <PageTransition>
-      <PageHero crumbs={crumbs} />
+      <PageAppHeader title={checkoutCopy.title} backFallback="/cart" />
+      <PageHero crumbs={crumbs} laptopOnly />
       <Container className="pt-6 pb-section tablet:pt-8 laptop:pt-8 laptop:pb-20">
         <h1 className="sr-only">{checkoutCopy.title}</h1>
         <Suspense fallback={<CheckoutSkeleton />}>

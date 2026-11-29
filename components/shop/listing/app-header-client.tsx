@@ -1,28 +1,11 @@
 "use client";
 
-import { ChevronLeftIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { Rail, RailItem } from "@/components/shared/rail";
 import { shopContent } from "@/lib/config/shop";
 import type { StoreCategory } from "@/lib/queries/catalog";
 import { ShopParam } from "@/lib/shop-params";
 import { cn } from "@/lib/utils";
 import { useShopParams } from "./use-shop-params";
-
-/** Back chevron: history back, or Home when the Shop was opened directly (no history). */
-export function BackButton() {
-  const router = useRouter();
-  return (
-    <button
-      type="button"
-      aria-label="Back"
-      onClick={() => (window.history.length > 1 ? router.back() : router.push("/", { transitionTypes: ["nav-back"] }))}
-      className="press grid size-11 shrink-0 place-items-center rounded-full text-foreground"
-    >
-      <ChevronLeftIcon aria-hidden className="size-5.5 stroke-2" />
-    </button>
-  );
-}
 
 /**
  * "All" + the active top-level categories as a scrolling chip row. Tapping one

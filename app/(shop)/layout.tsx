@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { NavigationTracker } from "@/components/shared/app-back-button";
 import { CurrencyProvider } from "@/components/shared/currency-provider";
 import { CartProvider } from "@/components/shop/cart/cart-provider";
 import { BottomNav } from "@/components/shop/mobile/bottom-nav";
@@ -19,7 +20,8 @@ import { getStoreSettings } from "@/lib/queries/settings";
  * the bottom tab bar (CLAUDE.md → App shell).
  *
  * `modal` is the @modal parallel-route slot: intercepted routes such as the Product
- * Quick View (@modal/(.)quick/[slug]) render there, over the current page and
+ * Quick View (@modal/(.)quick/[slug]) and the Sign In / Create Account sheet
+ * (@modal/(auth-sheet)) render there, over the current page and
  * inside the shop store, so add-to-cart updates the header and tab bar at once.
  */
 export default async function ShopLayout({ children, modal }: LayoutProps<"/">) {
@@ -40,6 +42,7 @@ export default async function ShopLayout({ children, modal }: LayoutProps<"/">) 
         <SiteFooter />
         <MiniCartBar />
         <BottomNav />
+        <NavigationTracker />
         {modal}
       </CartProvider>
     </ShopStateProvider>

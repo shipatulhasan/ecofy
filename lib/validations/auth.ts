@@ -8,11 +8,15 @@ const newPassword = z.string().min(8, "At least 8 characters").max(128, "At most
 const callbackUrl = z.string().max(512).optional();
 
 // Sign In / Create Account screens (storefront + admin Login/Register).
+/** "sheet" when the form is in the Sign In bottom sheet: the action returns instead of redirecting. */
+const surface = z.enum(["sheet"]).optional();
+
 export const signInSchema = z.object({
   email,
   password: z.string().min(1, "Password is required").max(128),
   rememberMe: checkbox.optional(),
   callbackUrl,
+  surface,
 });
 
 // Create_Account.png has no name field: the name defaults to the email's local
@@ -28,6 +32,7 @@ export const signUpSchema = z
       z.literal(true, { error: "Please accept the terms & conditions" }),
     ),
     callbackUrl,
+    surface,
   })
   .refine((v) => v.password === v.confirmPassword, {
     path: ["confirmPassword"],

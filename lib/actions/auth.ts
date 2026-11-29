@@ -27,7 +27,7 @@ import { runAction } from "./safe-action";
  *   and its after-hook (lib/auth.ts) merges the guest cart + wishlist.
  * - CSRF: server actions only accept same-origin POSTs (Next checks Origin against Host).
  */
-type FormState = ActionResult<{ message?: string }> | null;
+type FormState = ActionResult<{ message?: string; redirectTo?: string }> | null;
 
 const fields = (fd: FormData, keys: readonly string[]) =>
   Object.fromEntries(keys.map((k) => [k, fd.get(k) ?? undefined]));
@@ -39,8 +39,8 @@ const SIGN_UP_FAILED =
 export async function signInAction(_prev: FormState, fd: FormData): Promise<FormState> {
   return runAction(
     signInSchema,
-    fields(fd, ["email", "password", "rememberMe", "callbackUrl"]),
-    async ({ email, password, rememberMe, callbackUrl }) => {
+    fields(fd, ["email", "password", "rememberMe", "callbackUrl", "surface"]),
+    async ({ email, password, rememberMe, callbackUrl, surface }) => {
       const limited = await limitAuthAttempt("sign-in", email);
       if (limited) throw new ActionError(limited);
       let res: unknown;
@@ -57,6 +57,8 @@ export async function signInAction(_prev: FormState, fd: FormData): Promise<Form
       void pruneRateLimits().catch(() => {});
       // Only staff can turn on 2FA (admin General Info → Security): finish on the admin verify step.
       if (res && typeof res === "object" && "twoFactorRedirect" in res && res.twoFactorRedirect) redirect("/admin/login/verify");
+      // The bottom sheet closes in place (components/shop/auth/auth-sheet.tsx).
+      if (surface === "sheet") return { redirectTo: safeCallbackUrl(callbackUrl) };
       redirect(safeCallbackUrl(callbackUrl));
     },
   );
@@ -65,8 +67,8 @@ export async function signInAction(_prev: FormState, fd: FormData): Promise<Form
 export async function signUpAction(_prev: FormState, fd: FormData): Promise<FormState> {
   return runAction(
     signUpSchema,
-    fields(fd, ["email", "password", "confirmPassword", "acceptTerms", "callbackUrl"]),
-    async ({ email, password, name, callbackUrl }) => {
+    fields(fd, ["email", "password", "confirmPassword", "acceptTerms", "callbackUrl", "surface"]),
+    async ({ email, password, name, callbackUrl, surface }) => {
       const limited = await limitAuthAttempt("sign-up", email);
       if (limited) throw new ActionError(limited);
       try {
@@ -84,6 +86,7 @@ export async function signUpAction(_prev: FormState, fd: FormData): Promise<Form
         if (err instanceof APIError) throw new ActionError(SIGN_UP_FAILED);
         throw err;
       }
+      if (surface === "sheet") return { redirectTo: safeCallbackUrl(callbackUrl) };
       redirect(safeCallbackUrl(callbackUrl));
     },
   );

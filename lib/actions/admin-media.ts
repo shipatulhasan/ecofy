@@ -27,8 +27,8 @@ import { MEDIA_UNUSED } from "@/lib/media/usage";
 /** Keep only a display name; it never becomes part of the object key. */
 const displayName = (name: string) => name.replace(/^.*[\\/]/, "").replace(/[\u0000-\u001f]/g, "").slice(0, 200) || "image";
 
-/** Product and category forms share the uploader (presigned PUT → confirmUpload). */
-const UPLOADERS = ["products:create", "products:update", "categories:create", "categories:update"] as const;
+/** Product, category and blog post forms share the uploader (presigned PUT → confirmUpload). */
+const UPLOADERS = ["products:create", "products:update", "categories:create", "categories:update", "blog:write"] as const;
 
 export async function getUploadUrl(input: unknown): Promise<ActionResult<{ key: string; url: string; maxMb: number }>> {
   return runAdminAction(UPLOADERS, uploadRequestSchema, input, async (data) => {

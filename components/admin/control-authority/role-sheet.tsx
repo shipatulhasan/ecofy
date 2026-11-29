@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FormAlert } from "@/components/shared/form-field";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { deleteRoleAction, saveRoleAction } from "@/lib/actions/admin-team";
@@ -67,17 +67,16 @@ function RoleForm({ params, editing, onClose }: { params: TeamParams; editing: E
     });
   };
 
-  const remove = () =>
-    start(async () => {
-      const res = await deleteRoleAction({ id: editing!.id });
-      if (!res.ok) {
-        setConfirmDelete(false);
-        setFormError(res.error);
-        return;
-      }
-      toast.success(`Role "${editing!.name}" deleted.`);
-      router.replace(teamHref(params, { modal: null, role: null }), { scroll: false });
-    });
+  // Awaited by the confirm modal, which stays busy until the delete settles.
+  const remove = async () => {
+    const res = await deleteRoleAction({ id: editing!.id });
+    if (!res.ok) {
+      setFormError(res.error);
+      return;
+    }
+    toast.success(`Role "${editing!.name}" deleted.`);
+    router.replace(teamHref(params, { modal: null, role: null }), { scroll: false });
+  };
 
   const err = (k: string) => errors[k]?.[0];
 
@@ -152,20 +151,16 @@ function RoleForm({ params, editing, onClose }: { params: TeamParams; editing: E
           >
             Delete role
           </button>
-          <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete “{editing.name}”?</AlertDialogTitle>
-                <AlertDialogDescription>This can&apos;t be undone. Pending invites for this role are revoked.</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Keep</AlertDialogCancel>
-                <AlertDialogAction variant="destructive" onClick={remove} disabled={pending}>
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <ConfirmDialog
+            open={confirmDelete}
+            onOpenChange={setConfirmDelete}
+            title={`Delete “${editing.name}”?`}
+            description="This can't be undone. Pending invites for this role are revoked."
+            cancelLabel="Keep"
+            confirmLabel="Delete"
+            pendingLabel="Deleting…"
+            onConfirm={remove}
+          />
         </div>
       )}
     </DrawerForm>

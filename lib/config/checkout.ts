@@ -58,6 +58,9 @@ export const checkoutCopy = {
   crumbCart: "Shopping Cart",
   crumb: "Checkout",
   billingTitle: "Billing Information",
+  /** Guests below laptop: opens the Sign In sheet and comes back here. */
+  haveAccount: "Have an account?",
+  signIn: "Sign in",
   shippingTitle: "Shipping Address",
   additionalTitle: "Additional Info",
   summaryTitle: "Order Summery", // sic: matches Checkout.png

@@ -19,8 +19,12 @@ const tabs: readonly Tab[] = [
   { label: "Account", href: "/account", icon: UserRoundIcon, also: ["/wishlist", "/sign-in", "/sign-up"] },
 ];
 
-/** Routes that hide the tab bar (focused flows with their own sticky action). */
-const HIDDEN_ON = ["/checkout", "/sign-in", "/sign-up", "/forgot-password", "/reset-password"] as const;
+/**
+ * Routes that hide the tab bar: checkout and its result pages only (their "page"
+ * header has the back button). Every other screen keeps it, auth pages included,
+ * so no screen is a dead end (CLAUDE.md → App shell).
+ */
+const HIDDEN_ON = ["/checkout"] as const;
 
 /**
  * Native-style tab bar, mobile/tablet only (`laptop:hidden`). Laptop and desktop use
@@ -33,7 +37,7 @@ const HIDDEN_ON = ["/checkout", "/sign-in", "/sign-up", "/forgot-password", "/re
  * - `body` gets matching bottom padding through `--app-bottom-nav`
  *   (app/globals.css), which is only set while this element is in the DOM.
  * - It hides itself while a text field has focus (on-screen keyboard), in CSS, and
- *   isn't rendered on checkout.
+ *   isn't rendered on checkout (and its result pages).
  * - The Cart badge reads the same optimistic store as the header and the mini-cart bar.
  */
 export function BottomNav() {
@@ -55,7 +59,9 @@ function ActiveBottomNav() {
 function BottomNavBar({ pathname }: { pathname: string | null }) {
   const { ready, cart } = useCart();
   const shop = useShopState();
-  // Signed out → the Account tab opens Sign In (until the session is known it stays /account).
+  // Signed out → the Account tab links to /sign-in, which a soft navigation opens as
+  // the Sign In bottom sheet over the current page (@modal/(auth-sheet)). Until the
+  // session is known it stays /account.
   const accountHref = shop.ready && !shop.user ? "/sign-in" : "/account";
 
   return (

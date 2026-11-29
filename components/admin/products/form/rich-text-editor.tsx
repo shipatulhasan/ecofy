@@ -15,6 +15,7 @@ import {
   Undo2Icon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useLinkDialog } from "@/components/admin/editor/link-dialog";
 import { cn } from "@/lib/utils";
 
 /**
@@ -96,14 +97,8 @@ export function RichTextEditor({
         : null,
   });
 
-  const setLink = () => {
-    if (!editor) return;
-    const prev = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("Link URL (leave empty to remove)", prev ?? "https://");
-    if (url === null) return;
-    if (url.trim() === "") editor.chain().focus().extendMarkRange("link").unsetLink().run();
-    else editor.chain().focus().extendMarkRange("link").setLink({ href: url.trim() }).run();
-  };
+  const link = useLinkDialog(editor);
+  const setLink = link.show;
 
   const tools = editor && state && [
     { label: "Bold", icon: BoldIcon, on: state.bold, run: () => editor.chain().focus().toggleBold().run() },
@@ -160,6 +155,7 @@ export function RichTextEditor({
       >
         <SquarePenIcon aria-hidden className="size-6 stroke-[1.5]" />
       </button>
+      {link.dialog}
     </div>
   );
 }

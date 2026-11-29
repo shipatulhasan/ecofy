@@ -301,7 +301,7 @@ export function parseMediaParams(sp: Record<string, string | string[] | undefine
 }
 
 export async function listMedia(p: MediaListParams): Promise<{ items: MediaItem[]; total: number; pages: number }> {
-  await requirePermission("products:read");
+  await requirePermission(["products:read", "blog:write"]);
   const where: Prisma.MediaWhereInput = {
     // Abandoned product-form uploads aren't library items (the cleanup job removes them).
     NOT: { key: { startsWith: "tmp/" }, ...MEDIA_UNUSED },
@@ -338,7 +338,7 @@ export async function listMedia(p: MediaListParams): Promise<{ items: MediaItem[
   };
 }
 
-function mediaItem(m: {
+export function mediaItem(m: {
   id: string;
   key: string;
   originalName: string;

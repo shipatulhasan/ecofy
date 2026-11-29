@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/shared/container";
 import { PageTransition } from "@/components/shared/page-transition";
+import { PageAppHeader } from "@/components/shop/mobile/page-app-header";
 import { AboutDelivery } from "@/components/shop/about/about-delivery";
 import { AboutFeatures } from "@/components/shop/about/about-features";
 import { AboutIntro } from "@/components/shop/about/about-intro";
@@ -51,6 +52,7 @@ export default async function AboutPage() {
   const { store } = await getStoreSettings();
   return (
     <PageTransition>
+      <PageAppHeader title="About us" />
       <PageHero crumbs={crumbs} jsonLd={breadcrumbJsonLd(crumbs, absoluteUrl)} laptopOnly />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd(store, absoluteUrl)) }} />
       <div className="flex flex-col gap-section pt-4 pb-section laptop:gap-0 laptop:pt-20 laptop:pb-0">

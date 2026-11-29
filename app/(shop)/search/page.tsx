@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Container } from "@/components/shared/container";
 import { PageTransition } from "@/components/shared/page-transition";
+import { PageAppHeader } from "@/components/shop/mobile/page-app-header";
 import { CategoryTile } from "@/components/shop/category-tile";
 import { SearchField } from "@/components/shop/search/search-field";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: "Search" };
 export default function SearchPage() {
   return (
     <PageTransition>
+      <PageAppHeader title="Search" />
       <Container className="flex flex-col gap-section py-6 laptop:py-section">
         <div className="flex flex-col gap-4">
           <h1 className="text-h1">Search</h1>

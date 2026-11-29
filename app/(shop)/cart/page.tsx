@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Container } from "@/components/shared/container";
 import { FormAlert } from "@/components/shared/form-field";
 import { PageTransition } from "@/components/shared/page-transition";
+import { PageAppHeader } from "@/components/shop/mobile/page-app-header";
 import { CartPageView } from "@/components/shop/cart/cart-page-view";
 import { CartPageSkeleton } from "@/components/shop/cart/cart-skeletons";
 import { ProductSuggestions } from "@/components/shop/cart/cart-suggestions";
@@ -25,7 +26,8 @@ const crumbs: Crumb[] = [{ label: "Home", href: "/" }, { label: cartCopy.crumb }
 export default function CartPage({ searchParams }: PageProps<"/cart">) {
   return (
     <PageTransition>
-      <PageHero crumbs={crumbs} />
+      <PageAppHeader title={cartCopy.pageTitle} />
+      <PageHero crumbs={crumbs} laptopOnly />
       <Container className="pt-6 pb-section tablet:pt-8 laptop:pt-10 laptop:pb-20">
         <h1 className="text-center text-h2 text-foreground">{cartCopy.pageTitle}</h1>
         <div className="mt-6 tablet:mt-8">

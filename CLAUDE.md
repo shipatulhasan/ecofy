@@ -29,7 +29,7 @@ Never call Figma MCP tools in this project. All design data lives in /designs.
   - Order/payment state changes expire the admin's `orders` aggregates via `invalidateOrderAggregates()` (`lib/orders/cache.ts`). Admin aggregates (`lib/queries/admin/`) check the permission, then call a short-lived `"use cache"` function keyed by ISO date boundaries (Asia/Dhaka, `lib/admin/date-range.ts`).
   - Never read `cookies()`/`headers()`/the session inside `"use cache"`. Resolve the user first and pass `user.id` in.
 - **Payments ledger:** every money movement is a `Payment` row: `type` CHARGE (gateway attempt) / COD_COLLECTION / REFUND (negative `amountCents`, linked from `Refund.paymentId`). Status changes go through `lib/payments/state.ts` (`markPaid` / `markFailed`); gateway reconciliation (admin "Verify with gateway", `/api/cron/reconcile-payments`) lives in `lib/payments/reconcile.ts`, the "needs attention" rules in `lib/payments/attention.ts`. Payment / refund writes expire the `payments` cache tag (`invalidateOrderAggregates()` does both tags; admin actions `updateTag` both). Transactions show customer contact masked for STAFF (`lib/admin/mask.ts`, applied in the query).
-- **Blog:** `Post` / `PostCategory` / `PostTag` / `PostComment`. Visibility is one rule (PUBLISHED and `publishedAt <= now`, `lib/queries/blog.ts`); SCHEDULED posts go live via `publishDuePosts()` in the 5-minute cron. Post HTML is sanitized with `sanitizePostHtml()` (`lib/blog/html.ts`) on save and read, rendered by `PostContent` (`lib/blog/content.tsx`, `.post-prose`). Reads are tagged `posts` / `post:{slug}` / `post-comments:{id}`. Guest comments are PENDING until approved (`lib/actions/blog.ts`: honeypot, IP rate limit, signed time-to-submit token `lib/forms/time-token.ts`); never expose emails. Slug renames write a POST `SlugRedirect` (308 in `proxy.ts`). Media in use by posts counts in `lib/media/usage.ts`.
+- **Blog:** `Post` / `PostCategory` / `PostTag` / `PostComment`. Visibility is one rule (PUBLISHED and `publishedAt <= now`, `lib/queries/blog.ts`); SCHEDULED posts go live via `publishDuePosts()` in the 5-minute cron. Post HTML is sanitized with `sanitizePostHtml()` (`lib/blog/html.ts`) on save and read, rendered by `PostContent` (`lib/blog/content.tsx`, `.post-prose`). Reads are tagged `posts` / `post:{slug}` / `post-comments:{id}`. Guest comments are PENDING until approved (`lib/actions/blog.ts`: honeypot, IP rate limit, signed time-to-submit token `lib/forms/time-token.ts`); never expose emails. Slug renames write a POST `SlugRedirect` (308 in `proxy.ts`). Media in use by posts counts in `lib/media/usage.ts`. Admin: `/admin/blog` (posts, `blog:read` / `blog:write`), `/admin/blog/comments` (moderation, staff replies); mutations in `lib/actions/admin-blog.ts`, reads in `lib/queries/admin/blog.ts`; the body editor is `components/admin/blog/post-editor.tsx` (keep it in step with `sanitizePostHtml`).
 - **Order status:** `lib/orders/transitions.ts` is the only place status rules live (which status → which, and who may do it). Every writer (admin actions, customer cancel / pay again, payment callbacks, expiry) checks `canTransition()` and bumps `Order.version`. Admin changes go through `transitionOrder()` (`lib/orders/admin-transition.ts`), with optimistic concurrency on `version`, stock side effects, history + audit and the customer email.
 - **Suspense:** wrap slow or request-time sections (session, cart, per-user data) in `<Suspense>` with a skeleton (`components/ui/skeleton`). With Cache Components, request-time reads outside `<Suspense>` are a build error.
 - **Images:**
@@ -93,6 +93,8 @@ The system is defined in `app/globals.css` and `designs/tokens.json`. The per-sc
   - Custom links and icon buttons use the `tap-target` utility.
   - Checkboxes, radios and switches sit inside a `<Label>`.
 - **Header:** full 3-row nav on laptop/desktop. On tablet/mobile it's the sticky app header from `designs/mobile/Main.dc.html`: logo + "Deliver to <area>" (`components/shop/delivery-area.tsx`), bell (→ order updates) and wishlist buttons, then a search row (`HeaderSearch`: field → `/search?focus=1`, filter → `/shop?filters=open`; hidden on screens listed in `SEARCH_ROW_HIDDEN_ON`). The cart lives in the bottom tab bar and the mini-cart bar. There's no hamburger.
+  - That "home" header is for Home (and the PDP, which adds a back chevron). Every other screen renders its own app header first in its `<PageTransition>`: Shop, Blog and Post have theirs; everything else uses `PageAppHeader` (`components/shop/mobile/page-app-header.tsx`: back + title + optional actions; the account layout renders it as `AccountAppHeader`). A `[data-app-header]` hides the site header below laptop and sizes `--app-header-h` (`app/globals.css`).
+  - Back buttons use `AppBackButton` / `useAppBack()` (`components/shared/app-back-button.tsx`): history back when there's in-app history, else `parentRoute()` (`lib/navigation/parent-route.ts`). Never a bare `router.back()` that can leave the site.
 - **Filters:** sidebar on laptop/desktop; bottom sheet (`BottomSheet`) below.
 - **Account nav** follows the same pattern. The **admin sidebar** keeps the shadcn Sidebar `Sheet` (admin isn't part of the app shell).
 - **Type and spacing come from the responsive tokens.** They step down per layer automatically:
@@ -110,20 +112,25 @@ The system is defined in `app/globals.css` and `designs/tokens.json`. The per-sc
 
 Below 1024px the storefront behaves like a native app. Laptop and desktop follow the PNGs exactly, and **app patterns never leak up**: every one of them is `laptop:hidden`, reset with `laptop:`, or scoped below laptop in `globals.css`.
 
+**Rule:** Every mobile screen must have an exit: either the bottom nav or a back/close button in the header. Home has the home header, every other page has at least the back/title header. Overlays (sign in, filters, sort, variant picker, cart) are bottom sheets that close with swipe, X, overlay tap and the back button. `e2e/mobile-nav.spec.ts` (`pnpm test:e2e`) checks every route at 375 and 768, and that 1024 is unchanged; add new routes to it.
+
 - **Bottom tab bar** (`components/shop/mobile/bottom-nav.tsx`):
   - Tabs: Home, Shop, Search, Cart (optimistic badge), Account.
-  - Visible on every shop page. It hides itself while a text field has focus (CSS) and isn't rendered on `/checkout*`.
-  - New tab-level routes go in its `tabs` list. Focused flows go in `HIDDEN_ON`.
+  - Visible on every shop page, auth pages included. It hides itself while a text field has focus (CSS) and isn't rendered on `/checkout*` (whose page header has the back button). Nothing else goes in `HIDDEN_ON`.
+  - New tab-level routes go in its `tabs` list.
+  - Account, signed out, links to `/sign-in`, which opens the Sign In sheet (below).
 - **Mini-cart bar** (`components/shop/mobile/mini-cart-bar.tsx`): "N items in cart · total · View cart" above the tab bar while the cart has items, from the same optimistic store as the badge. Not rendered on `/cart`, `/checkout*` or auth; hidden by CSS under a `StickyActionBar`. Below laptop it replaces opening the mini-cart sheet after an add (`openDrawer` skips the sheet while the bar is visible).
 - **Cart:** one client store (`components/shop/cart/cart-provider.tsx`, `useCart()`) feeds the header, tab badge, mini cart and `/cart`. Prices and totals are computed on the server (`lib/queries/cart.ts`, `lib/cart/pricing.ts`); cart and wishlist actions return the new state and call `refresh()`. Guests' cart and wishlist live in httpOnly cookies and merge on sign-in (`lib/cart/merge.ts`, Better Auth after-hook in `lib/auth.ts`).
 - **Bottom sheets, not modals or side panels:**
   - Filters, sort, variant pickers and the mini cart use `BottomSheet` (`components/shared/bottom-sheet.tsx`, vaul Drawer with a drag handle).
   - Anything that's a side `Sheet` or `Dialog` on laptop uses `AdaptiveSheet` (bottom sheet below, right sheet above).
+  - **Sign In / Create Account / Forgot password** soft navigations open over the current page as one bottom sheet: `app/(shop)/@modal/(auth-sheet)` (intercepted routes sharing one layout → `AuthSheet`, `components/shop/auth/auth-sheet.tsx`). The forms are the full pages' components; `useAuthSurface()` (`auth-surface.tsx`) swaps the StickyActionBar for an inline button, makes step links `replace`, and the actions return instead of redirecting (`surface=sheet`). Success closes the sheet (back + refresh, or `?callbackUrl` when given). Any "sign in to continue" prompt just links to `/sign-in?callbackUrl=…`. Direct loads, and every load from laptop (a `laptop:hidden` probe), render the full page. The proxy only redirects signed-in visitors off `/sign-in` on document loads.
   - URL-driven form modals (admin Create / Edit Category, `?edit=<id>`) use `ResponsiveModal` (`components/shared/responsive-modal.tsx`): one Radix Dialog, a full-height bottom sheet below laptop and a centered dialog above, with a fixed header/footer and a scrolling body.
 - **Rails for horizontal lists:**
   - Use `<Rail>`/`<RailItem>` (`components/shared/rail.tsx`): pure CSS scroll-snap, edge-to-edge bleed, the next item peeks.
   - `laptop="grid"` turns it into the PNG grid from laptop. Products use `ProductRail`.
   - Never add a carousel JS library for this.
+- **Confirmations:** every "are you sure" (deletes, discards, leaving unsaved changes, link editing) uses the one modal in `components/shared/confirm-dialog.tsx`: `<ConfirmDialog>` (controlled; async `onConfirm` keeps it open and busy until it settles, `false` keeps it open) or `await confirmDialog({...})` (rendered by `<ConfirmDialogHost />` in `app/layout.tsx`). Never `window.confirm` / `prompt` / `alert`, and never import `components/ui/alert-dialog` directly; `pnpm lint` fails on both. Only `beforeunload` (tab close / reload) keeps the browser's own dialog, since no page can replace it.
 - **Sticky primary action:**
   - The screen's main action (PDP "Add to cart", cart "Checkout") sits in `StickyActionBar` (`components/shared/sticky-action-bar.tsx`) above the tab bar.
   - List toolbars (filter + sort) are `sticky top-(--app-header-h)` under the header.
@@ -135,6 +142,7 @@ Below 1024px the storefront behaves like a native app. Laptop and desktop follow
     - `--app-mini-cart`: the mini-cart bar's space above the tab bar; 0 when it's absent.
   - Example: `bottom-(--app-bottom-nav) pb-(--app-bottom-safe)`.
   - `body` is already padded for the tab bar. Side insets: `px-safe-gutter`.
+  - Visited routes stay in the DOM, hidden (`<Activity>`, `display: none` inline). A `:root:has(…)` rule keyed on something a page renders must skip them: `:has(X:not([style*="display: none"], [style*="display: none"] *))`. Otherwise the last Shop/Blog visit hides the header on Home.
 - **Touch feel:**
   - `press` on tappables (scale .97 below laptop). Cards use `press-card` with `data-slot="card-link"` on the stretched link.
   - shadcn buttons get it automatically.
@@ -163,4 +171,4 @@ Below 1024px the storefront behaves like a native app. Laptop and desktop follow
 
 ## Commands
 
-`pnpm dev` · `pnpm build` · `pnpm lint` (ESLint + design rules) · `pnpm lint:design` · `pnpm typecheck` · `pnpm tokens` · `pnpm assets:crop` · `pnpm icons` · `pnpm db:migrate` · `pnpm db:seed` · `pnpm db:studio` · `pnpm admin:create` (first admin only) · `pnpm admin:invite <email> <STAFF|ADMIN>` · `pnpm storage:cleanup [--hours 24]`
+`pnpm dev` · `pnpm build` · `pnpm lint` (ESLint + design rules) · `pnpm lint:design` · `pnpm typecheck` · `pnpm test:e2e` (Playwright, against `pnpm dev`) · `pnpm tokens` · `pnpm assets:crop` · `pnpm icons` · `pnpm db:migrate` · `pnpm db:seed` · `pnpm db:studio` · `pnpm admin:create` (first admin only) · `pnpm admin:invite <email> <STAFF|ADMIN>` · `pnpm storage:cleanup [--hours 24]`

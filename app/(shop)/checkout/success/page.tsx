@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Container } from "@/components/shared/container";
 import { PageTransition } from "@/components/shared/page-transition";
+import { PageAppHeader } from "@/components/shop/mobile/page-app-header";
 import { OrderResultDetails } from "@/components/shop/checkout/order-result";
 import { RetryPayment } from "@/components/shop/checkout/retry-payment";
 import { PageHero } from "@/components/shop/page-hero";
@@ -28,7 +29,8 @@ export const metadata: Metadata = {
 export default function CheckoutSuccessPage({ searchParams }: PageProps<"/checkout/success">) {
   return (
     <PageTransition>
-      <PageHero crumbs={[{ label: "Home", href: "/" }, { label: "Order confirmation" }]} />
+      <PageAppHeader title="Order confirmation" />
+      <PageHero crumbs={[{ label: "Home", href: "/" }, { label: "Order confirmation" }]} laptopOnly />
       <Container className="pt-6 pb-section tablet:pt-8 laptop:pt-10 laptop:pb-20">
         <div className="mx-auto max-w-3xl">
         <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>

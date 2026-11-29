@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Container } from "@/components/shared/container";
+import { PageAppHeader } from "@/components/shop/mobile/page-app-header";
 import { StatusLink, StatusPage, statusActionClass } from "@/components/shared/status-page";
 import { statusCopy } from "@/lib/config/status-pages";
 
@@ -20,6 +21,8 @@ export default function ShopError({ error, retry }: { error: unknown; retry: () 
   }, [error]);
 
   return (
+    <>
+    <PageAppHeader title="Something went wrong" />
     <Container>
       <title>{t.metaTitle}</title>
       <StatusPage
@@ -38,5 +41,6 @@ export default function ShopError({ error, retry }: { error: unknown; retry: () 
         }
       />
     </Container>
+    </>
   );
 }

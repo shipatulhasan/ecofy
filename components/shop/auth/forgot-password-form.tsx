@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useKeptForm } from "@/components/shared/use-kept-form";
-import { FormAlert, FormField, SubmitButton, TextInput } from "@/components/shared/form-field";
-import { StickyActionBar } from "@/components/shared/sticky-action-bar";
+import { FormAlert, FormField, TextInput } from "@/components/shared/form-field";
 import { requestPasswordResetAction } from "@/lib/actions/auth";
 import { AuthSwitch } from "./auth-screen";
+import { AuthInlineSubmit, AuthLink, AuthStickySubmit } from "./auth-surface";
 
 const FORM_ID = "forgot-password-form";
 
@@ -41,20 +40,18 @@ export function ForgotPasswordForm() {
             aria-describedby={errors?.email ? "forgot-email-error" : undefined}
           />
         </FormField>
-        <SubmitButton pending={pending} pendingLabel="Sending…" className="mt-2 hidden w-full laptop:inline-flex">
+        <AuthInlineSubmit pending={pending} pendingLabel="Sending…">
           {sent ? "Send again" : "Send reset link"}
-        </SubmitButton>
+        </AuthInlineSubmit>
       </form>
       <AuthSwitch prompt="Remembered it?">
-        <Link href="/sign-in" className="hover:text-primary">
+        <AuthLink href="/sign-in" className="hover:text-primary">
           Login
-        </Link>
+        </AuthLink>
       </AuthSwitch>
-      <StickyActionBar>
-        <SubmitButton form={FORM_ID} pending={pending} pendingLabel="Sending…" className="w-full">
-          {sent ? "Send again" : "Send reset link"}
-        </SubmitButton>
-      </StickyActionBar>
+      <AuthStickySubmit formId={FORM_ID} pending={pending} pendingLabel="Sending…">
+        {sent ? "Send again" : "Send reset link"}
+      </AuthStickySubmit>
     </>
   );
 }

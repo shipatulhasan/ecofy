@@ -40,8 +40,9 @@ import { orderNumberSchema } from "@/lib/validations/orders";
  *   /admin/login and /admin/register. Per-permission checks happen in the pages
  *   and in every admin action (lib/auth/permissions.ts).
  *
- * - /sign-in, /sign-up: signed-in users go to their callbackUrl (same-site only) or
- *   /account. Forgot/reset password stay reachable (a reset link works signed in too).
+ * - /sign-in, /sign-up: signed-in users loading the page go to their callbackUrl
+ *   (same-site only) or /account. Soft-navigation (RSC) fetches pass, for the Sign
+ *   In sheet. Forgot/reset password stay reachable (a reset link works signed in too).
  *
  * This is the first line of defense only. The authoritative checks are
  * requireUser() / requireStaff() in the account and admin layouts, and every
@@ -77,7 +78,10 @@ export async function proxy(request: NextRequest) {
   });
 
   if (isAuthPage) {
-    if (!session) return NextResponse.next();
+    // Document loads only. RSC fetches of /sign-in come from the Sign In sheet
+    // (@modal/(auth-sheet)): signing in there refreshes the current route, and a
+    // redirect here would yank the visitor to /account instead of closing the sheet.
+    if (!session || !isPageLoad(request)) return NextResponse.next();
     return NextResponse.redirect(new URL(safeCallbackUrl(searchParams.get("callbackUrl")), request.url));
   }
 

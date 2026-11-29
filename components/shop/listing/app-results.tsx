@@ -81,9 +81,13 @@ export function AppResults({
       });
       setLastPage(next);
       // Keep the position in the URL (and any `view`) without a server round trip.
+      // Only while the URL is still the Shop's: a sheet over it (Sign In, Quick
+      // View) owns the URL then.
       const url = new URL(window.location.href);
-      url.searchParams.set(ShopParam.page, String(next));
-      window.history.replaceState(window.history.state, "", url);
+      if (url.pathname === "/shop") {
+        url.searchParams.set(ShopParam.page, String(next));
+        window.history.replaceState(window.history.state, "", url);
+      }
     } catch {
       setFailed(true);
     } finally {

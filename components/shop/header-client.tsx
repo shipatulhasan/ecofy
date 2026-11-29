@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronLeftIcon, HeartIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
+import { HeartIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { AppBackButton } from "@/components/shared/app-back-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { NavLink } from "@/lib/config/site";
@@ -138,19 +139,10 @@ export function WishlistLink() {
 }
 
 /**
- * Below laptop, sub-pages get a back chevron before the logo in the compact app
- * bar (account sub-pages, password reset, About). It goes to the parent screen, not
- * history, so a deep link still has somewhere sensible to go.
+ * Below laptop, every screen that still shows the site header except Home (in
+ * practice the PDP) gets a back chevron before the logo, so no screen is a dead
+ * end. History back, or the parent route without history (AppBackButton).
  */
-export function backTarget(pathname: string): { href: string; label: string } | null {
-  if (/^\/account\/orders\/[^/]+$/.test(pathname)) return { href: "/account/orders", label: "Back to orders" };
-  if (pathname.startsWith("/account/")) return { href: "/account", label: "Back to account" };
-  if (pathname === "/forgot-password" || pathname === "/reset-password") return { href: "/sign-in", label: "Back to sign in" };
-  if (pathname === "/about") return { href: "/", label: "Back to home" };
-  if (/^\/blog\/[^/]+$/.test(pathname)) return { href: "/blog", label: "Back to blog" };
-  return null;
-}
-
 export function HeaderBackButton() {
   return (
     <Suspense fallback={null}>
@@ -161,18 +153,8 @@ export function HeaderBackButton() {
 
 function ActiveBackButton() {
   const pathname = usePathname();
-  const target = backTarget(pathname);
-  if (!target) return null;
-  return (
-    <Link
-      href={target.href}
-      transitionTypes={["nav-back"]}
-      aria-label={target.label}
-      className="tap-target press -ml-3 grid place-items-center text-foreground laptop:hidden"
-    >
-      <ChevronLeftIcon aria-hidden className="size-6 stroke-[1.5]" />
-    </Link>
-  );
+  if (pathname === "/") return null;
+  return <AppBackButton className="-ml-2.5 laptop:hidden" />;
 }
 
 /**

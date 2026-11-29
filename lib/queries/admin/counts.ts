@@ -10,7 +10,7 @@ import { attentionRows } from "@/lib/payments/attention";
  * (lib/orders/cache.ts); otherwise refreshed every few minutes.
  * Callers have already checked the session (AdminShell → requireStaff()).
  */
-export type AdminCounts = Record<Exclude<AdminBadgeKey, "paymentsAttention">, number> & {
+export type AdminCounts = Record<Exclude<AdminBadgeKey, "paymentsAttention" | "pendingComments">, number> & {
   codToConfirm: number;
   awaitingPayment: number;
 };
@@ -41,4 +41,15 @@ export async function getPaymentsAttentionCount(): Promise<number> {
   cacheTag(CacheTags.payments);
   cacheLife("minutes");
   return (await attentionRows()).size;
+}
+
+/**
+ * Comments menu badge: comments waiting for moderation. Only call it for users with
+ * `blog:read`. New comments and moderation expire `comment-queue`.
+ */
+export async function getPendingCommentsCount(): Promise<number> {
+  "use cache";
+  cacheTag(CacheTags.commentQueue);
+  cacheLife("minutes");
+  return prisma.postComment.count({ where: { status: "PENDING" } });
 }
